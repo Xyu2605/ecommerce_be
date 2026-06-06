@@ -34,3 +34,6 @@ build/
 
 # ENV
 .env.prod
+.env.dev
+
+application.yaml
