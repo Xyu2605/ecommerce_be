@@ -14,6 +14,5 @@ public class UpdateProductRequest {
     private String description;
     private Category category;
     private BigDecimal price;
-    private Image image;
     private int inventory;
 }

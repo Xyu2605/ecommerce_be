@@ -33,7 +33,4 @@ build/
 .vscode/
 
 # ENV
-.env.prod
-.env.dev
 
-application.yaml

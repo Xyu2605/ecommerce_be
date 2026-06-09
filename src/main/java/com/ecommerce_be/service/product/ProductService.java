@@ -79,6 +79,7 @@ public class ProductService implements IProductService {
     // xóa cache khi update
     @CacheEvict(value = "products", allEntries = true)
     public ProductDto updateProduct(UpdateProductRequest request, Long productId){
+        
         Product updatedProduct =  productRepository.findById(productId)
                     .map(existingProduct -> updateExistingProduct(existingProduct, request))
                     .map(productRepository :: save)
@@ -88,6 +89,13 @@ public class ProductService implements IProductService {
     }
 
     private Product updateExistingProduct(Product existingProduct, UpdateProductRequest request){
+        
+        // ✅ check category tồn tại chưa, nếu chưa thì tạo mới
+        Category checkCategory = Optional.ofNullable(categoryRepository.findByName(request.getCategory().getName()))
+                .orElseGet(() -> {
+                    Category newCategory = new Category(request.getCategory().getName());
+                    return categoryRepository.save(newCategory);
+                });
         existingProduct.setName(request.getName());
         existingProduct.setBrand(request.getBrand());
         existingProduct.setPrice(request.getPrice());
@@ -154,6 +162,7 @@ public class ProductService implements IProductService {
     }
 
     @Override
+    @Cacheable(value = "products", key = "'count produts by:' + #brand + #name")
     public Long countProductsByBrandAndName(String brand, String name){
         return productRepository.countByBrandAndName(brand, name);
     }

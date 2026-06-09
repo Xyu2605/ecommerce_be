@@ -23,6 +23,7 @@ import com.ecommerce_be.service.product.IProductService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.PutMapping;
 
@@ -41,7 +42,7 @@ public class ProductController {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
     })
     @PostMapping("/add")
-    public ResponseEntity<ApiResponse> addProduct(@RequestBody AddProductRequest request){
+    public ResponseEntity<ApiResponse> addProduct(@Valid @RequestBody AddProductRequest request){
         try{
             ProductDto product = productService.addProduct(request);
             return ResponseEntity.ok(new ApiResponse("Add product success!", product));
@@ -51,6 +52,11 @@ public class ProductController {
         }
     }
 
+    @Operation(summary = "Get all product")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Success"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllProducts(){
         try{
@@ -62,6 +68,12 @@ public class ProductController {
         }
     }
 
+
+    @Operation(summary = "Get product by id")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Success"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     @GetMapping("/product/{productId}/product")
     public ResponseEntity<ApiResponse> getProductById(@PathVariable Long productId){
         try{
@@ -73,6 +85,12 @@ public class ProductController {
         }
     }
 
+
+    @Operation(summary = "Get product by name")
+    @ApiResponses({
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Success"),
+        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
+    })
     @GetMapping("/product/by/name")
     public ResponseEntity<ApiResponse> getProductsByName(@RequestParam String name){
         try{
