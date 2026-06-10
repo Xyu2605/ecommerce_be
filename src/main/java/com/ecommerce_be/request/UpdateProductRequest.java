@@ -3,16 +3,14 @@ package com.ecommerce_be.request;
 import java.math.BigDecimal;
 
 import com.ecommerce_be.entities.Category;
-import com.ecommerce_be.entities.Image;
 
-import lombok.Data;
+public record UpdateProductRequest(
+    String name,
+    String brand,
+    String description,
+    Category category,
+    BigDecimal price,
+    int inventory
+) {
 
-@Data
-public class UpdateProductRequest {
-    private String name;
-    private String brand;
-    private String description;
-    private Category category;
-    private BigDecimal price;
-    private int inventory;
 }

@@ -78,7 +78,7 @@ public class ProductController {
     public ResponseEntity<ApiResponse> getProductById(@PathVariable Long productId){
         try{
             ProductDto product = productService.getProductById(productId);
-            return ResponseEntity.ok(new ApiResponse("Product found: ", product));
+            return ResponseEntity.ok(new ApiResponse("Product found!", product));
         } catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse("Product not found!", null));
@@ -95,32 +95,34 @@ public class ProductController {
     public ResponseEntity<ApiResponse> getProductsByName(@RequestParam String name){
         try{
             List<ProductDto> products = productService.getProductsByName(name);
-            return ResponseEntity.ok(new ApiResponse("Success", products));
+            return ResponseEntity.ok(new ApiResponse("Success!", products));
         } catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse("Product not found!", null));
         }
     }
 
+    @Operation(summary = "Get products by brand")
     @GetMapping("/product/by-brand")
     public ResponseEntity<ApiResponse> getProductsByBrand(@RequestParam String brand){
         try {
             List<ProductDto> products = productService.getProductsByBrand(brand);
-            return ResponseEntity.ok(new ApiResponse("Success", products));
+            return ResponseEntity.ok(new ApiResponse("Success!", products));
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse("Error:" + e.getMessage(), null));
         }
     }
 
+    @Operation(summary = "Update product")
     @PutMapping("/product/{productId}/update")
     public ResponseEntity<ApiResponse> updateProduct(
             @PathVariable Long productId,
-            @RequestBody UpdateProductRequest request){
+            @Valid @RequestBody UpdateProductRequest request){
 
         try{
             ProductDto product =  productService.updateProduct(request, productId);
-            return ResponseEntity.ok(new ApiResponse("Update sucsses: ", product));
+            return ResponseEntity.ok(new ApiResponse("Update sucsses!", product));
         }catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse("Error: ", null));
@@ -134,7 +136,7 @@ public class ProductController {
         
         try{
             List<ProductDto> products = productService.getProductsByBrandAndName(brand, name);
-            return ResponseEntity.ok(new ApiResponse("Found: ", products));
+            return ResponseEntity.ok(new ApiResponse("Found!", products));
         } catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(new ApiResponse("Error: " + e.getMessage(), null));
@@ -148,28 +150,29 @@ public class ProductController {
     ){
         try{
             List<ProductDto> products = productService.getProductsByCategoryAndBrand(category, brand);
-            return ResponseEntity.ok(new ApiResponse("Success: ", products));
+            return ResponseEntity.ok(new ApiResponse("Success!", products));
         } catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse("Error: " + e.getMessage(),null ));
         }
     }
 
-    @GetMapping("product/count/by-brand/and-name")
+    @GetMapping("/product/count/by-brand/and-name")
     public ResponseEntity<ApiResponse> countProductsByBrandAndName(
         @RequestParam String brand,
         @RequestParam String name
     ){
         try{
             var productCount = productService.countProductsByBrandAndName(brand, name);
-            return ResponseEntity.ok(new ApiResponse("Success", productCount));
+            return ResponseEntity.ok(new ApiResponse("Success!", productCount));
         } catch(Exception e){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ApiResponse("Error: " + e.getMessage(), null));
         }
     }
 
-    @DeleteMapping("product/{productId}/delete")
+    @Operation(summary = "Delete product")
+    @DeleteMapping("/product/{productId}/delete")
     public ResponseEntity<ApiResponse> deleteProduct(@PathVariable Long productId){
         try{
             productService.deleteProductById(productId);

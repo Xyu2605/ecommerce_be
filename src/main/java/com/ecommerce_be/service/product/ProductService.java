@@ -91,17 +91,17 @@ public class ProductService implements IProductService {
     private Product updateExistingProduct(Product existingProduct, UpdateProductRequest request){
         
         // ✅ check category tồn tại chưa, nếu chưa thì tạo mới
-        Category checkCategory = Optional.ofNullable(categoryRepository.findByName(request.getCategory().getName()))
+        Category checkCategory = Optional.ofNullable(categoryRepository.findByName(request.category().getName()))
                 .orElseGet(() -> {
-                    Category newCategory = new Category(request.getCategory().getName());
+                    Category newCategory = new Category(request.category().getName());
                     return categoryRepository.save(newCategory);
                 });
-        existingProduct.setName(request.getName());
-        existingProduct.setBrand(request.getBrand());
-        existingProduct.setPrice(request.getPrice());
-        existingProduct.setInventory(request.getInventory());
-        existingProduct.setDescription(request.getDescription());
-        Category category = categoryRepository.findByName(request.getCategory().getName());
+        existingProduct.setName(request.name());
+        existingProduct.setBrand(request.brand());
+        existingProduct.setPrice(request.price());
+        existingProduct.setInventory(request.inventory());
+        existingProduct.setDescription(request.description());
+        Category category = categoryRepository.findByName(request.category().getName());
         existingProduct.setCategory(category);
 
         return existingProduct;
