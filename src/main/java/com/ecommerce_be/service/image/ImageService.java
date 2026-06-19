@@ -16,7 +16,7 @@ import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.mapper.ImageMapper;
 import com.ecommerce_be.repository.ImageRepository;
 import com.ecommerce_be.repository.ProductRepository;
-import com.ecommerce_be.service.MinioService;
+import com.ecommerce_be.service.minio.MinioService;
 
 import lombok.RequiredArgsConstructor;
 

@@ -1,6 +1,9 @@
 package com.ecommerce_be.service.user;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -11,6 +14,7 @@ import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.mapper.UserMapper;
 import com.ecommerce_be.repository.UserRepository;
 import com.ecommerce_be.request.CreateUserRequest;
+import com.ecommerce_be.request.UpdateUserRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -27,10 +31,12 @@ public class UserService implements IUserService{
     @Cacheable(value = "users", key = "#userId")
     public UserDto getUserById(Long userId){
         User user = userRepository.findById(userId)
-                        .orElseThrow(() -> new ResourceNotFoundException("User not found!"));\
+                        .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
         return userMapper.toDto(user);
     }
 
+    @Override
+    @CacheEvict(value = "users", allEntries = true)
     public UserDto createUser(CreateUserRequest request){
         if(userRepository.existsByEmail(request.email())){
             throw new AlreadyExistsException("Email already exist!");
@@ -42,4 +48,37 @@ public class UserService implements IUserService{
         return userMapper.toDto(savedUser);
 
     }
+
+    @Override
+    @CacheEvict(value = "users", key = "#userId")
+    public UserDto updateUser(UpdateUserRequest request, Long userId){
+        return userRepository.findById(userId)
+                .map(existingUser -> {
+                    existingUser.setFirstName(request.firstName());
+                    existingUser.setLastName(request.lastName());
+                    existingUser.setPhoneNumber(null);
+                    return userRepository.save(existingUser);
+                })
+                .map(userMapper :: toDto)
+                .orElseThrow(()-> new ResourceNotFoundException("User not found. Update failed!"));
+    }
+
+    @Override
+    @CacheEvict(value = "users", key = "#userId")
+    public void deleteUser(Long userId){
+        userRepository.findById(userId)
+                .ifPresentOrElse(userRepository :: delete,() -> {
+                    throw new ResourceNotFoundException("User not found!");
+                });
+    }
+
+    @Override
+    public User getAuthenticatedUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        String email = authentication.getName();
+
+        return userRepository.findByEmail(email)
+                .orElseThrow(()-> new ResourceNotFoundException("User not found!"));
+    }
+
 }

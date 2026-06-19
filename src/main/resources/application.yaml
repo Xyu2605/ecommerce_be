@@ -22,8 +22,10 @@ spring:
       password: huydeptraiqua
   
   jwt:
-    secret: 
-    expiration:
+    secret: lYkNdSkKRbL4Vkh72rHcIXLPqerUNhSKS0ApQXl6Ljs=
+    expiration: 3600000 #1h
+    refresh-expiration: 604800000 #7day 
+
 
 minio:
   url: http://localhost:9000

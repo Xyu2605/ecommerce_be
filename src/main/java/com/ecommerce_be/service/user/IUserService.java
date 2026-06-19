@@ -1,7 +1,5 @@
 package com.ecommerce_be.service.user;
 
-import org.springframework.security.core.userdetails.UserDetails;
-
 import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.entities.User;
 import com.ecommerce_be.request.CreateUserRequest;
@@ -17,6 +15,4 @@ public interface IUserService {
     // dùng cho JWT authentication
     User getAuthenticatedUser();
 
-    // dùng cho Spring Security load user khi validate token
-    UserDetails loadUserByEmail(String email);
 }

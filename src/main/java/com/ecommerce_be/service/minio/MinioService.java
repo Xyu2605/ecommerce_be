@@ -1,4 +1,4 @@
-package com.ecommerce_be.service;
+package com.ecommerce_be.service.minio;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
