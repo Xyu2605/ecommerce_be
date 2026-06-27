@@ -12,12 +12,12 @@ public record CreateUserRequest(
     String lastName,
 
     @NotBlank(message = "Email is required")
-    @Email(message = "Email is invalid")  // ✅ validate email format
+    @Email(message = "Email is invalid") 
     String email,
 
     String phoneNumber,
 
-    @NotBlank(message = "Password is required")  // ✅ thêm NotBlank
+    @NotBlank(message = "Password is required")  
     @Size(min = 8, message = "Password must be at least 8 characters!")
     String password
 ) {}

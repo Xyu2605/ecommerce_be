@@ -25,4 +25,8 @@ public class Role {
     private String name;
     @ManyToMany
     private Collection<User> users = new HashSet<>();
+
+    public Role(String name){
+        this.name = name;
+    }
 }

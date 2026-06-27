@@ -1,12 +1,12 @@
 package com.ecommerce_be.service.cart;
 
-import com.ecommerce_be.entities.CartItem;
+import com.ecommerce_be.dto.CartItemDto;
 
 public interface ICartItemService {
     
-    void addItemToCart(Long cartId, Long productId, int quantity);
+    CartItemDto addItemToCart(Long cartId, Long productId, int quantity);
     void removeItemFromCart(Long cartId, Long productId);
-    void updateItemQuantity(Long cartId, Long productId, int quantity);
+    CartItemDto updateItemQuantity(Long cartId, Long productId, int quantity);
 
-    CartItem getCartItem(Long cartId, Long productId);   
+    CartItemDto getCartItem(Long cartId, Long productId);   
 }

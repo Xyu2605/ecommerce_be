@@ -1,17 +1,13 @@
 package com.ecommerce_be.service.cart;
 
-import java.math.BigDecimal;
-import java.util.List;
 
-import com.ecommerce_be.entities.Cart;
-import com.ecommerce_be.entities.User;
+import com.ecommerce_be.dto.CartDto;
 
 public interface ICartService {
-    Cart getCart(Long id);
-    void clearCart(Long id);
-    BigDecimal getTotalPrice(Long id);
 
-    Cart initializeNewCart(User user);
-
-    Cart getCartByUserId(Long userId);
+    CartDto getCartByUserId(Long userId);
+    CartDto addItemToCart(Long userId, Long productId, int quantity);
+    CartDto updateItemQuantity(Long userId, Long productId, int quantity);
+    CartDto removeItemFromCart(Long userId, Long productId);
+    void clearCart(Long userId);
 }

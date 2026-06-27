@@ -31,4 +31,8 @@ minio:
   url: http://localhost:9000
   access-key: minioadmin
   secret-key: your_strong_password
-  bucket-name: images
+  bucket-name: 
+  
+admin:
+  email: ${ADMIN_EMAIL}
+  password: ${ADMIN_PASSWORD}
