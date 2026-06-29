@@ -40,7 +40,6 @@ public class CategoryController {
         }
     }
 
-
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllCategories(){
         try{

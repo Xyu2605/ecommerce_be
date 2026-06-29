@@ -141,4 +141,13 @@ public class CartService implements ICartService{
 
         cartRepository.save(cart);
     }
+
+    @Override
+    @Cacheable(value = "carts", key = "#cartId")
+    public Cart findById(Long cartId){
+        Cart cart = cartRepository.findById(cartId)
+                    .orElseThrow(()-> new ResourceNotFoundException("Cart not found"));
+        return cart;
+    }
+
 }

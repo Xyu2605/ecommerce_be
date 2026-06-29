@@ -30,7 +30,7 @@ public class CartItem {
     private BigDecimal totalPrice;
 
     @ManyToOne
-    @JoinColumn(name = "cart_id")
+    @JoinColumn(name = "product_id")
     private Product product;
 
     @JsonIgnore
@@ -41,7 +41,5 @@ public class CartItem {
     public void setTotalPrice(){
         this.totalPrice = this.unitPrice.multiply(new BigDecimal(quantity));
     }
-
-    
 
 }

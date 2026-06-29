@@ -32,17 +32,9 @@ public class ProductService implements IProductService {
     // xóa cache khi thêm mới
     @CacheEvict(value = "products", key = "'all'")
     public ProductDto addProduct(AddProductRequest request){
-        // check if the category is found in the db
-        // if yes set it as the new product category
-        // if no the save it as a new category
-        // the set as the new product category
 
-        Category category = Optional.ofNullable(categoryRepository.findByName(request.categoryName()))
-            .orElseGet(()-> {
-                Category newCategory = new Category(request.categoryName());
-                return categoryRepository.save(newCategory);
-            } );
-        
+        Category category = categoryRepository.findById(request.categoryId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Category not found with id: " + request.categoryId()));
         Product savedProduct = productRepository.save(createProduct(request, category));
 
         return productMapper.toDto(savedProduct);

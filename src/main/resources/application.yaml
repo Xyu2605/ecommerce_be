@@ -33,6 +33,3 @@ minio:
   secret-key: your_strong_password
   bucket-name: 
   
-admin:
-  email: ${ADMIN_EMAIL}
-  password: ${ADMIN_PASSWORD}

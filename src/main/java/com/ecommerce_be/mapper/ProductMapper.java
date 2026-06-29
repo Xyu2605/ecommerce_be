@@ -7,6 +7,7 @@ import org.springframework.stereotype.Component;
 
 import com.ecommerce_be.dto.ProductDto;
 import com.ecommerce_be.entities.Product;
+import com.ecommerce_be.request.AddProductRequest;
 
 import lombok.RequiredArgsConstructor;
 
@@ -25,11 +26,25 @@ public class ProductMapper {
             product.getInventory(),
             product.getDescription(),
             product.getCategory() != null ? product.getCategory().getName() : null,
-            product.getImages() != null 
-                ? product.getImages().stream()
+            product.getImages() != null
+                ? product.getImages()
+                    .stream()
                     .map(imageMapper::toImageDto)
-                    .collect(Collectors.toList()) 
+                    .collect(Collectors.toList())
                 : List.of()
         );
-    } 
+    }
+
+    public Product toEntity(AddProductRequest request) {
+        Product product = new Product();
+
+        product.setName(request.name());
+        product.setBrand(request.brand());
+        product.setPrice(request.price());
+        product.setInventory(request.inventory());
+        product.setDescription(request.description());
+
+        return product;
+    }
+    
 }

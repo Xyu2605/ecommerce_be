@@ -2,7 +2,8 @@ package com.ecommerce_be.entities;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 
 import com.ecommerce_be.enums.OrderStatus;
 
@@ -39,7 +40,7 @@ public class Order {
     private OrderStatus orderStatus;
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
-    private List<OrderItem> orderItems;
+    private Set<OrderItem> orderItems = new HashSet<>();
     
     @ManyToOne
     @JoinColumn(name = "user_id")
