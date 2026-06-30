@@ -7,6 +7,7 @@ import com.ecommerce_be.request.UpdateUserRequest;
 
 public interface IUserService {
 
+    User getUserEntityById(Long userId);
     UserDto getUserById(Long userId);
     UserDto createUser(CreateUserRequest request);
     UserDto updateUser(UpdateUserRequest request, Long userId);

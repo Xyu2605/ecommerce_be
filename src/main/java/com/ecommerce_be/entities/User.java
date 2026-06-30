@@ -1,5 +1,6 @@
 package com.ecommerce_be.entities;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
@@ -38,8 +39,6 @@ public class User {
     private String lastName;
     @Column(unique = true)
     private String email;
-    @Column(unique = true)
-    private String phoneNumber;
     private String password;
 
     @ManyToMany(fetch = FetchType.EAGER,
@@ -60,5 +59,8 @@ public class User {
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<Order> orders;
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<Address> addresses = new ArrayList<>();
 
 }

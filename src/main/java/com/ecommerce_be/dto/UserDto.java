@@ -7,6 +7,5 @@ public record UserDto(
     String firstName,
     String lastName,
     String email,
-    String phoneNumber,
     Collection<String> roles  // chỉ trả tên role, không trả cả Role entity
 ) {}

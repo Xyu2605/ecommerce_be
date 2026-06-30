@@ -16,7 +16,6 @@ public class UserMapper {
         user.setFirstName(dto.firstName());
         user.setLastName(dto.lastName());
         user.setEmail(dto.email());
-        user.setPhoneNumber(dto.phoneNumber());
         user.setPassword(dto.password());
 
         return user;
@@ -28,7 +27,6 @@ public class UserMapper {
             user.getFirstName(),
             user.getLastName(),
             user.getEmail(),
-            user.getPhoneNumber(),
             user.getRoles().stream()
                 .map(Role::getName)
                 .collect(Collectors.toList())

@@ -122,12 +122,16 @@ public class CartService implements ICartService{
     }
 
     @Override
-    @Cacheable(value = "carts", key = "#userId" )
-    public CartDto getCartByUserId(Long userId){
-        Cart cart = cartRepository.findByUserId(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException("Cart not found!"));
+    public CartDto getCartByUserId(Long userId) {
+        return cartMapper.toDto(getCartEntityByUserId(userId));
+    }
 
-        return cartMapper.toDto(cart);
+    @Override
+    @Cacheable(value = "carts", key = "#userId")
+    public Cart getCartEntityByUserId(Long userId) {
+        return cartRepository.findByUserId(userId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Cart not found"));
     }
 
     @Override

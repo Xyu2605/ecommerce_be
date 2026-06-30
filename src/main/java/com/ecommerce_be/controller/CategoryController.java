@@ -16,6 +16,7 @@ import com.ecommerce_be.dto.CategoryDto;
 import com.ecommerce_be.entities.Category;
 import com.ecommerce_be.exception.AlreadyExistsException;
 import com.ecommerce_be.exception.ResourceNotFoundException;
+import com.ecommerce_be.request.AddCategoryRequest;
 import com.ecommerce_be.request.UpdateCategoryRequest;
 import com.ecommerce_be.response.ApiResponse;
 import com.ecommerce_be.service.category.ICategoryService;
@@ -30,10 +31,10 @@ public class CategoryController {
     private final ICategoryService categoryService;
 
     @PostMapping("/add")
-    public ResponseEntity<ApiResponse> addCategory(@RequestBody Category category) {
+    public ResponseEntity<ApiResponse> addCategory(@RequestBody AddCategoryRequest request) {
         try{
-            categoryService.addCategory(category);
-            return ResponseEntity.ok(new ApiResponse("Success", category.getName()));
+            categoryService.addCategory(request);
+            return ResponseEntity.ok(new ApiResponse("Success", request.categoryName()));
         } catch (AlreadyExistsException e){
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(new ApiResponse("Upload failed: " + e.getMessage(), null));

@@ -1,7 +1,6 @@
 package com.ecommerce_be.service.cart;
 
 import com.ecommerce_be.dto.CartItemDto;
-import com.ecommerce_be.entities.CartItem;
 
 public interface ICartItemService {
     

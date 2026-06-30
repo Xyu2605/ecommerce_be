@@ -1,7 +1,6 @@
 package com.ecommerce_be.service.product;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.cache.annotation.CacheEvict;
@@ -52,11 +51,16 @@ public class ProductService implements IProductService {
     }
     
     @Override
-    @Cacheable(value = "products", key = "#productId")
     public ProductDto getProductById(Long productId){
-        Product product =  productRepository.findById(productId)
-                .orElseThrow(()-> new ResourceNotFoundException("Product not found!"));
-        return productMapper.toDto(product);
+        return productMapper.toDto(getProductEntityById(productId));
+    }
+
+    @Override
+    @Cacheable(value = "products", key = "#productId")
+    public Product getProductEntityById(Long productId) {
+        return productRepository.findById(productId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Product not found!"));
     }
 
     @Override
@@ -71,7 +75,7 @@ public class ProductService implements IProductService {
     // xóa cache khi update
     @CacheEvict(value = "products", allEntries = true)
     public ProductDto updateProduct(UpdateProductRequest request, Long productId){
-        
+    
         Product updatedProduct =  productRepository.findById(productId)
                     .map(existingProduct -> updateExistingProduct(existingProduct, request))
                     .map(productRepository :: save)
@@ -80,21 +84,34 @@ public class ProductService implements IProductService {
 
     }
 
-    private Product updateExistingProduct(Product existingProduct, UpdateProductRequest request){
-        
-        // ✅ check category tồn tại chưa, nếu chưa thì tạo mới
-        Category checkCategory = Optional.ofNullable(categoryRepository.findByName(request.category().getName()))
-                .orElseGet(() -> {
-                    Category newCategory = new Category(request.category().getName());
-                    return categoryRepository.save(newCategory);
-                });
-        existingProduct.setName(request.name());
-        existingProduct.setBrand(request.brand());
-        existingProduct.setPrice(request.price());
-        existingProduct.setInventory(request.inventory());
-        existingProduct.setDescription(request.description());
-        Category category = categoryRepository.findByName(request.category().getName());
-        existingProduct.setCategory(category);
+    private Product updateExistingProduct(Product existingProduct, UpdateProductRequest request) {
+
+        if (request.name() != null) {
+            existingProduct.setName(request.name());
+        }
+
+        if (request.brand() != null) {
+            existingProduct.setBrand(request.brand());
+        }
+
+        if (request.price() != null) {
+            existingProduct.setPrice(request.price());
+        }
+
+        if (request.inventory() != null) {
+            int inventoryUpdate = request.inventory().intValue();
+            existingProduct.setInventory(inventoryUpdate);
+        }
+
+        if (request.description() != null) {
+            existingProduct.setDescription(request.description());
+        }
+
+        if (request.categoryId() != null) {
+            Category category = categoryRepository.findById(request.categoryId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Category not found!"));
+            existingProduct.setCategory(category);
+        }
 
         return existingProduct;
     }

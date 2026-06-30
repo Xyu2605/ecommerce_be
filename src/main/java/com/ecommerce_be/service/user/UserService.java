@@ -33,11 +33,15 @@ public class UserService implements IUserService{
     private final RoleRepository roleRepository;
 
     @Override
-    @Cacheable(value = "users", key = "#userId")
     public UserDto getUserById(Long userId){
-        User user = userRepository.findById(userId)
-                        .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
-        return userMapper.toDto(user);
+        return userMapper.toDto(getUserEntityById(userId));
+    }
+
+    @Override
+    @Cacheable(value = "users", key = "#userId")
+    public User getUserEntityById(Long userId){
+        return userRepository.findById(userId)
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
     }
 
     @Override
@@ -64,7 +68,6 @@ public class UserService implements IUserService{
                 .map(existingUser -> {
                     existingUser.setFirstName(request.firstName());
                     existingUser.setLastName(request.lastName());
-                    existingUser.setPhoneNumber(null);
                     return userRepository.save(existingUser);
                 })
                 .map(userMapper :: toDto)

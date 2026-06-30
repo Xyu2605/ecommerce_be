@@ -1,8 +1,6 @@
 package com.ecommerce_be.security.jwt;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 import org.springframework.http.MediaType;
 import org.springframework.security.core.AuthenticationException;

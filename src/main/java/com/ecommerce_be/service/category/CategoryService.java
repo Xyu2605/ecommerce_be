@@ -14,6 +14,7 @@ import com.ecommerce_be.mapper.CategoryMapper;
 import com.ecommerce_be.dto.CategoryDto;
 import com.ecommerce_be.entities.Category;
 import com.ecommerce_be.repository.CategoryRepository;
+import com.ecommerce_be.request.AddCategoryRequest;
 import com.ecommerce_be.request.UpdateCategoryRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -45,10 +46,13 @@ public class CategoryService implements ICategoryService{
 
     @Override
     @CacheEvict(value = "categories", key = "'all'")
-    public Category addCategory(Category category){
-        return Optional.of(category).filter(c -> !categoryRepository.existsByName(c.getName()))
-                .map(categoryRepository :: save)
-                .orElseThrow(() -> new AlreadyExistsException(category.getName() + "already exists"));
+    public CategoryDto addCategory(AddCategoryRequest request){
+        if(categoryRepository.existsByName(request.categoryName())){
+            throw new AlreadyExistsException(request.categoryName() + "already exists");
+        }
+        Category category = new Category(request.categoryName());
+        Category savedCategory = categoryRepository.save(category);
+        return categoryMapper.toDto(savedCategory);
     }
 
     @Override
