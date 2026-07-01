@@ -1,6 +1,6 @@
 package com.ecommerce_be.dto;
 
-public record AdressDto(
+public record AddressDto(
     String addressShipping,
     String phoneNumber
 ) {

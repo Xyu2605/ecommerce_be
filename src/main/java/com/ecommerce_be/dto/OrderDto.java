@@ -12,5 +12,6 @@ public record OrderDto(
     BigDecimal totalAmount,
     OrderStatus orderStatus,
     List<OrderItemDto> items,
-    UserDto user
+    UserDto user,
+    PaymentDto payment
 ){}

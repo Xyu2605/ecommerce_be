@@ -17,6 +17,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -45,4 +46,7 @@ public class Order {
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user; // ai đặt hàng
+
+    @OneToOne(mappedBy = "order")
+    private Payment payment;
 }

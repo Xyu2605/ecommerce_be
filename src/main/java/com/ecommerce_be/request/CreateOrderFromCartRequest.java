@@ -1,13 +1,15 @@
 package com.ecommerce_be.request;
 
-import jakarta.validation.constraints.NotEmpty;
+import com.ecommerce_be.enums.PaymentMethod;
 
 public record CreateOrderFromCartRequest(
 
-    @NotEmpty(message = "Address must be required")
-    String shippingAddress,
-    String paymentMethod,
+    Long addressId,
+
+    PaymentMethod paymentMethod,
+
+    String couponCode,
+
     String note
-) {
-    
-}
+
+) {}

@@ -32,4 +32,13 @@ minio:
   access-key: minioadmin
   secret-key: your_strong_password
   bucket-name: 
-  
+
+payment:
+  vnPay:
+    url: ${PAY_URL}
+    tmnCode: ${VNPAY_TMN_CODE}
+    secretKey: ${VNPAY_HASH_SECRET}
+    returnUrl: ${RETURN_URL}
+    version: ${VERSION}
+    command: ${COMMAND}
+    orderType: ${ORDER_TYPE}  

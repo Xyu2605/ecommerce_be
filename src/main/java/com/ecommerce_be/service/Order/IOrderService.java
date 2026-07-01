@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import com.ecommerce_be.dto.OrderDto;
+import com.ecommerce_be.entities.Order;
 import com.ecommerce_be.enums.OrderStatus;
 import com.ecommerce_be.request.CreateOrderFromCartRequest;
 import com.ecommerce_be.request.CreateOrderNowRequest;
@@ -16,6 +17,8 @@ public interface IOrderService {
     OrderDto createOrderFromCart(Long userId, CreateOrderFromCartRequest request);
     
     OrderDto createOrderNow(Long userId, CreateOrderNowRequest request);
+
+    Order getOrderEntityById(Long orderId);
 
     OrderDto getOrderById(Long orderId);
 

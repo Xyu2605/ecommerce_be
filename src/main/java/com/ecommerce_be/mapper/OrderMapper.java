@@ -13,6 +13,7 @@ public class OrderMapper {
     
     private final UserMapper userMapper;
     private final OrderItemMapper orderItemMapper;
+    private final PaymentMapper paymentMapper;
 
     public OrderDto toDto(Order order){
         return new OrderDto(
@@ -24,7 +25,8 @@ public class OrderMapper {
             .stream()
             .map(orderItemMapper :: toDto)
             .toList(),
-            userMapper.toDto(order.getUser())
+            userMapper.toDto(order.getUser()),
+            paymentMapper.toDto(order.getPayment())
         );
     }
 }

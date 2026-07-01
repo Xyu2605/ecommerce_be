@@ -1,6 +1,7 @@
 package com.ecommerce_be.request;
 
-import jakarta.validation.constraints.NotBlank;
+import com.ecommerce_be.dto.AddressDto;
+import com.ecommerce_be.enums.PaymentMethod;
 
 public record CreateOrderNowRequest(
 
@@ -8,11 +9,9 @@ public record CreateOrderNowRequest(
 
     Integer quantity,
 
-    @NotBlank
-    String shippingAddress,
+    AddressDto address,
 
-    @NotBlank
-    String paymentMethod,
+    PaymentMethod paymentMethod,
 
     String note
 ) {}

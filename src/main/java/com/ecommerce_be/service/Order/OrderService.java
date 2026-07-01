@@ -1,9 +1,10 @@
-package com.ecommerce_be.service.Order;
+package com.ecommerce_be.service.order;
 
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.ecommerce_be.dto.CartDto;
@@ -31,7 +32,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @Service
-public class OderService implements IOrderService {
+public class OrderService implements IOrderService {
 
     private final OrderRepository orderRepository;
     private final OrderMapper orderMapper;
@@ -75,8 +76,14 @@ public class OderService implements IOrderService {
     }
 
     @Override
+    @Cacheable(value = "orders", key = "#orderId")
+    public Order getOrderEntityById(Long orderId){
+        return orderRepository.findById(orderId)
+                .orElseThrow(()-> new ResourceNotFoundException("Order not found!"));
+    }
+
     public OrderDto getOrderById(Long orderId){
-        return null;
+        return orderMapper.toDto(getOrderEntityById(orderId));
     }
 
     @Override
@@ -92,6 +99,14 @@ public class OderService implements IOrderService {
     public OrderDto cancelOrder(Long orderId){
         return null;
     }
+
+    @Override
     public void deleteOrder(Long orderId){}
 
+
+    private void validateStatusTransition(OrderStatus current, OrderStatus next){
+        if(current == OrderStatus.DELIVERED || current == OrderStatus.CANCELLED){
+            throw new IllegalStateException("Cannot change status of " + current + " order!");
+        }
+    }
 }
