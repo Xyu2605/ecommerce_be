@@ -1,6 +1,5 @@
 package com.ecommerce_be.request;
 
-import com.ecommerce_be.dto.AddressDto;
 import com.ecommerce_be.enums.PaymentMethod;
 
 public record CreateOrderNowRequest(
@@ -9,7 +8,9 @@ public record CreateOrderNowRequest(
 
     Integer quantity,
 
-    AddressDto address,
+    Long addressId,
+    
+    String couponCode,
 
     PaymentMethod paymentMethod,
 

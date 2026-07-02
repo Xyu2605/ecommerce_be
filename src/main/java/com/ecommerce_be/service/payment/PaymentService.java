@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class PaymentServiceImpl implements IPaymentService {
+public class PaymentService implements IPaymentService {
 
     private final ProductRepository productRepository;
     private final OrderRepository orderRepository;
@@ -56,7 +56,11 @@ public class PaymentServiceImpl implements IPaymentService {
         payment.setPaymentMethod(method);
         payment.setPaymentStatus(PaymentStatus.PENDING);
 
-        return paymentRepository.save(payment);
+        Payment savedPayment = paymentRepository.save(payment);
+        order.setPayment(savedPayment);
+        orderRepository.save(order);
+        
+        return savedPayment;
     }
 
     @Override

@@ -1,7 +1,7 @@
 package com.ecommerce_be.entities;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -11,6 +11,7 @@ import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -31,22 +32,48 @@ import jakarta.persistence.Table;
 @Entity
 @Table(name = "orders")
 public class Order {
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private LocalDate orderDate;
+
+    // Thời điểm đặt hàng
+    private LocalDateTime orderDate;
+
+    // Tổng tiền sản phẩm
     private BigDecimal totalAmount;
+
+    // Phí vận chuyển
+    private BigDecimal shippingFee;
+
+    // Giảm giá
+    private BigDecimal discount;
+
+    // Thành tiền cuối cùng
+    private BigDecimal finalAmount;
 
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
 
+    // Người nhận
+    private String receiverName;
+
+    // SĐT người nhận
+    private String phoneNumber;
+
+    // Địa chỉ giao hàng
+    private String shippingAddress;
+
+    // Ghi chú
+    private String note;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<OrderItem> orderItems = new HashSet<>();
-    
-    @ManyToOne
-    @JoinColumn(name = "user_id")
-    private User user; // ai đặt hàng
 
-    @OneToOne(mappedBy = "order")
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private User user;
+
+    @OneToOne(mappedBy = "order", cascade = CascadeType.ALL)
     private Payment payment;
 }

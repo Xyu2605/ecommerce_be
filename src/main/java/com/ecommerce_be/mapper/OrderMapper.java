@@ -15,18 +15,25 @@ public class OrderMapper {
     private final OrderItemMapper orderItemMapper;
     private final PaymentMapper paymentMapper;
 
-    public OrderDto toDto(Order order){
+    public OrderDto toDto(Order order) {
         return new OrderDto(
-            order.getId(),
-            order.getOrderDate(),
-            order.getTotalAmount(),
-            order.getOrderStatus(),
-            order.getOrderItems()
-            .stream()
-            .map(orderItemMapper :: toDto)
-            .toList(),
-            userMapper.toDto(order.getUser()),
-            paymentMapper.toDto(order.getPayment())
+                order.getId(),
+                order.getOrderDate(),
+                order.getTotalAmount(),
+                order.getShippingFee(),
+                order.getDiscount(),
+                order.getFinalAmount(),
+                order.getOrderStatus(),
+                order.getReceiverName(),
+                order.getPhoneNumber(),
+                order.getShippingAddress(),
+                order.getNote(),
+                order.getOrderItems()
+                        .stream()
+                        .map(orderItemMapper::toDto)
+                        .toList(),
+                userMapper.toDto(order.getUser()),
+                paymentMapper.toDto(order.getPayment())
         );
     }
 }
