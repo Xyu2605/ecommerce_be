@@ -17,6 +17,7 @@ import com.ecommerce_be.response.ApiResponse;
 import com.ecommerce_be.service.auth.IAuthService;
 import com.ecommerce_be.service.user.IUserService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -69,8 +70,8 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<ApiResponse> logout(HttpServletResponse response){
-        authService.logout(response);
+    public ResponseEntity<ApiResponse> logout(HttpServletRequest request ,HttpServletResponse response){
+        authService.logout(request, response);
         return ResponseEntity.ok(new ApiResponse("Logout sucess", null));
     }
     

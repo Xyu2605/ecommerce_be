@@ -10,8 +10,10 @@ import com.ecommerce_be.exception.TokenValidationException;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.security.user.CustomUserDetailsService;
 import com.ecommerce_be.service.jwt.JwtService;
+import com.ecommerce_be.service.redis.JwtRedisService;
 
 import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
@@ -21,6 +23,7 @@ public class AuthService implements IAuthService{
     private final AuthenticationManager authenticationManager;
     private final CustomUserDetailsService userDetailsService;
     private final JwtService jwtService;
+    private final JwtRedisService jwtRedisService;
     
     @Override
     public String login(LoginRequest request, HttpServletResponse response){
@@ -59,7 +62,18 @@ public class AuthService implements IAuthService{
         response.addCookie(cookie);
     }
 
-    public void logout(HttpServletResponse response) {
+    public void logout(HttpServletRequest request,
+                    HttpServletResponse response) {
+
+        String authHeader = request.getHeader("Authorization");
+
+        if (authHeader != null && authHeader.startsWith("Bearer ")) {
+
+            String token = authHeader.substring(7);
+
+            jwtRedisService.blacklistToken(token);
+        }
+
         clearRefreshTokenCookie(response);
         SecurityContextHolder.clearContext();
     }

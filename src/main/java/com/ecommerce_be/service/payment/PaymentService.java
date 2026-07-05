@@ -23,7 +23,6 @@ import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.mapper.PaymentMapper;
 import com.ecommerce_be.repository.PaymentRepository;
 import com.ecommerce_be.response.VNPayResponse;
-import com.ecommerce_be.service.order.OrderService;
 import com.ecommerce_be.service.payment.vnpay.VNPayService;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -37,7 +36,6 @@ public class PaymentService implements IPaymentService {
     private final OrderRepository orderRepository;
     private final PaymentRepository paymentRepository;
     private final PaymentMapper paymentMapper;
-    private final OrderService orderService;
     private final VNPayService vnPayService;
 
     @Override
@@ -65,7 +63,7 @@ public class PaymentService implements IPaymentService {
 
     @Override
     public VNPayResponse generateVnPayUrl(Long orderId, HttpServletRequest request){
-        Order order = orderService.getOrderEntityById(orderId);
+        Order order = getOrderEntityById(orderId);
         if(order.getPayment().getPaymentStatus() != PaymentStatus.PENDING){
             throw new IllegalStateException("Order has already been paid!");
         }
@@ -83,7 +81,7 @@ public class PaymentService implements IPaymentService {
         String transactionId = params.get("vnp_TransactionNo");
         String bankCode = params.get("vnp_BankCode");
 
-        Order order = orderService.getOrderEntityById(Long.parseLong(txnRef));
+        Order order = getOrderEntityById(Long.parseLong(txnRef));
         Payment payment = order.getPayment();
         payment.setTransactionId(transactionId);
         payment.setResponseCode(responseCode);
@@ -130,6 +128,11 @@ public class PaymentService implements IPaymentService {
 
     public PaymentDto getPaymentByOrderId(Long orderId){
         return paymentMapper.toDto(getPaymentEntityByOrderId(orderId));
+    }
+
+    private Order getOrderEntityById(Long orderId) {
+        return orderRepository.findById(orderId)
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found!"));
     }
 
     @Override

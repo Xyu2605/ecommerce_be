@@ -22,15 +22,14 @@ import io.jsonwebtoken.security.Keys;
 
 @Service
 public class JwtService {
-    @Value("${spring.jwt.secret}")
+    @Value("${jwt.secret}")
     private String jwtSecret;
 
-    @Value("${spring.jwt.expiration}")
+    @Value("${jwt.expiration}")
     private Long expiration;
 
-    @Value("${spring.jwt.refresh-expiration}")
-    private Long refreshExpiration; 
-
+    @Value("${jwt.refresh-expiration}")
+    private Long refreshExpiration;
     private String buildToken(UserDetails userDetails, Long expiration){
         Map<String, Object> claims = new HashMap<>();
 
