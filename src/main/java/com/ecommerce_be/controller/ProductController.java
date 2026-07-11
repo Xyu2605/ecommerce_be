@@ -103,7 +103,7 @@ public class ProductController {
     }
 
     @Operation(summary = "Get products by brand")
-    @GetMapping("/product/by-brand")
+    @GetMapping("/product/by/brand")
     public ResponseEntity<ApiResponse> getProductsByBrand(@RequestParam String brand){
         try {
             List<ProductDto> products = productService.getProductsByBrand(brand);
@@ -157,7 +157,7 @@ public class ProductController {
         }
     }
 
-    @GetMapping("/product/count/by-brand/and-name")
+    @GetMapping("/product/count/by/brand-and-name")
     public ResponseEntity<ApiResponse> countProductsByBrandAndName(
         @RequestParam String brand,
         @RequestParam String name
@@ -171,7 +171,6 @@ public class ProductController {
         }
     }
 
-    @Operation(summary = "Delete product")
     @DeleteMapping("/product/{productId}/delete")
     public ResponseEntity<ApiResponse> deleteProduct(@PathVariable Long productId){
         try{

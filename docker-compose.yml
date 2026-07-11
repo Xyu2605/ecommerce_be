@@ -1,23 +1,22 @@
-# Run: docker compose --env-file .env.prod up --build
 version: '3.9'
 services:
-  # app:
-  #   container_name: ecommerce-app
-  #   build:
-  #     context: .
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - "8080:8080"
-  #   env_file: .env.dev
-  #   environment:
-  #     - SPRING_PROFILES_ACTIVE=dev
-  #   depends_on:
-  #     - postgres
-  #     - redis
-  #     - minio
-  #   restart: always
-  #   networks:
-  #     - app-network
+  app:
+    container_name: ecommerce-app
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    env_file: .env.dev
+    environment:
+      - SPRING_PROFILES_ACTIVE=dev
+    depends_on:
+      - postgres
+      - redis
+      - minio
+    restart: always
+    networks:
+      - app-network
   
   postgres:
     image: postgres:12
@@ -79,4 +78,6 @@ networks:
   app-network:
     driver: bridge
 
+
+# Run: docker compose --env-file .env.prod up --build
 # mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
