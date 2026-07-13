@@ -5,14 +5,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.CookieValue;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.exception.AlreadyExistsException;
+import com.ecommerce_be.exception.ResourceNotFoundException;
+import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.CreateUserRequest;
 import com.ecommerce_be.request.LoginRequest;
+import com.ecommerce_be.request.ResetPasswordRequest;
 import com.ecommerce_be.response.ApiResponse;
 import com.ecommerce_be.service.auth.IAuthService;
 import com.ecommerce_be.service.user.IUserService;
@@ -20,6 +25,7 @@ import com.ecommerce_be.service.user.IUserService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
@@ -74,5 +80,43 @@ public class AuthController {
         authService.logout(request, response);
         return ResponseEntity.ok(new ApiResponse("Logout sucess", null));
     }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<ApiResponse> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request) {
+        try {
+            authService.changePassword(request);
+            return ResponseEntity.ok(new ApiResponse("Password changed successfully!", null));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
+    }
     
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse> forgotPassword(@RequestParam @Email String email) {
+        try {
+            authService.forgotPassword(email);
+            return ResponseEntity.ok(new ApiResponse(
+                    "OTP sent to " + email + ". Valid for 5 minutes.", null));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+        try {
+            authService.resetPassword(request);
+            return ResponseEntity.ok(new ApiResponse("Password reset successfully!", null));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse(e.getMessage(), null));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
+    }
 }

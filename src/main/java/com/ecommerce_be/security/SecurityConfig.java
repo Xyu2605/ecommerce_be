@@ -64,6 +64,11 @@ public class SecurityConfig {
                     "/v3/api-docs/**",
                     "/swagger-ui.html"
                 ).permitAll()
+                .requestMatchers(
+                    "/api/v1/auth/**",
+                    "/api/v1/auth/forgot-password",
+                    "/api/v1/auth/reset-password"
+                ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll() 
                 .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
                 .requestMatchers("/api/v1/payments/vnpay-callback").permitAll()

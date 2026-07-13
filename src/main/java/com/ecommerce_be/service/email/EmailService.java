@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import com.ecommerce_be.exception.MailException;
 
-import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -21,7 +20,7 @@ public class EmailService {
     @Value("${spring.mail.username}")
     private String fromEmail;
 
-    public void sendOtpMail(String toEmail, String otp){
+    public void sendOtpEmail(String toEmail, String otp){
         try{
             SimpleMailMessage message = new SimpleMailMessage();
             message.setFrom(fromEmail);

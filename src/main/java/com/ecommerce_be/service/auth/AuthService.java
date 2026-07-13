@@ -1,16 +1,27 @@
 package com.ecommerce_be.service.auth;
 
+import java.util.Random;
+
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.ecommerce_be.entities.User;
+import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.exception.TokenValidationException;
+import com.ecommerce_be.repository.UserRepository;
+import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.LoginRequest;
+import com.ecommerce_be.request.ResetPasswordRequest;
 import com.ecommerce_be.security.user.CustomUserDetailsService;
+import com.ecommerce_be.service.email.EmailService;
 import com.ecommerce_be.service.jwt.JwtService;
 import com.ecommerce_be.service.redis.JwtRedisService;
+import com.ecommerce_be.service.redis.OtpRedisService;
+import com.ecommerce_be.service.user.UserService;
 
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
@@ -24,6 +35,11 @@ public class AuthService implements IAuthService{
     private final CustomUserDetailsService userDetailsService;
     private final JwtService jwtService;
     private final JwtRedisService jwtRedisService;
+    private final UserService userService;
+    private final PasswordEncoder passwordEncoder;
+    private final UserRepository userRepository;
+    private final OtpRedisService otpRedisService;
+    private final EmailService emailService;
     
     @Override
     public String login(LoginRequest request, HttpServletResponse response){
@@ -43,6 +59,60 @@ public class AuthService implements IAuthService{
         
         return accessToken;
     }
+
+    @Override
+    public void changePassword(ChangePasswordRequest request){
+        // 1. Lấy user đang login
+        User user = userService.getAuthenticatedUser();
+        // 2. Check password cũ đúng không
+        if (!passwordEncoder.matches(request.oldPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("Old password is incorrect!");
+        }
+        // 3. Check password mới khớp confirm không
+        if (!request.newPassword().equals(request.confirmPassword())) {
+            throw new IllegalArgumentException("Passwords do not match!");
+        }
+        // 4. Check password mới không trùng password cũ
+        if (passwordEncoder.matches(request.newPassword(), user.getPassword())) {
+            throw new IllegalArgumentException("New password must be different from old password!");
+        }
+        // 5. Cập nhật password
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+
+    }
+
+    @Override
+    public void forgotPassword(String email) {
+        userRepository.findByEmail(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Email not found!"));
+
+        String otp = String.format("%06d", new Random().nextInt(999999));
+        otpRedisService.saveOtp(email, otp);
+        emailService.sendOtpEmail(email, otp);
+    }
+
+    //  Reset password bằng OTP
+    @Override
+    public void resetPassword(ResetPasswordRequest request) {
+        // 1. Check password khớp
+        if (!request.newPassword().equals(request.confirmPassword())) {
+            throw new IllegalArgumentException("Passwords do not match!");
+        }
+
+        // 2. Verify OTP
+        if (!otpRedisService.verifyOtp(request.email(), request.otp())) {
+            throw new IllegalArgumentException("Invalid or expired OTP!");
+        }
+
+        // 3. Cập nhật password
+        User user = userRepository.findByEmail(request.email())
+                .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
+
+        user.setPassword(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+    }
+
     
     private void setRefreshTokenCookie(HttpServletResponse response, String refreshToken) {
         Cookie cookie = new Cookie("refreshToken", refreshToken);

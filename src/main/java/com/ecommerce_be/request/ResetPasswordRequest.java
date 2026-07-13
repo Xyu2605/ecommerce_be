@@ -1,18 +1,20 @@
 package com.ecommerce_be.request;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 public record ResetPasswordRequest(
-    @NotBlank
-    String oldPassword,
+    @NotBlank @Email
+    String email,
 
-    @NotBlank
+    @NotBlank(message = "OTP is required")
+    String otp,
+
+    @NotBlank(message = "New password is required")
     @Size(min = 8, message = "Password must be at least 8 characters!")
     String newPassword,
 
-    @NotBlank
-    String confirmPassword    
-) {
-    
-}
+    @NotBlank(message = "Confirm password is required")
+    String confirmPassword
+) {}
