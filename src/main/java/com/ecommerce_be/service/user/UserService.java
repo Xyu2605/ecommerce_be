@@ -45,6 +45,14 @@ public class UserService implements IUserService{
     }
 
     @Override
+    @Cacheable(value = "users", key = "#email")
+    public UserDto findByEmail(String email){
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(()-> new ResourceNotFoundException("User not found with email : " + email));
+        return userMapper.toDto(user);
+    }
+
+    @Override
     @CacheEvict(value = "users", allEntries = true)
     public UserDto createUser(CreateUserRequest request){
         if(userRepository.existsByEmail(request.email())){

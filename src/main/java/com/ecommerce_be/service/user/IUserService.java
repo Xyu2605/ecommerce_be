@@ -12,6 +12,7 @@ public interface IUserService {
     UserDto createUser(CreateUserRequest request);
     UserDto updateUser(UpdateUserRequest request, Long userId);
     void deleteUser(Long userId);
+    UserDto findByEmail(String email);
 
     // dùng cho JWT authentication
     User getAuthenticatedUser();

@@ -9,6 +9,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.entities.User;
 import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.exception.TokenValidationException;
@@ -16,6 +17,7 @@ import com.ecommerce_be.repository.UserRepository;
 import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
+import com.ecommerce_be.response.LoginResponse;
 import com.ecommerce_be.security.user.CustomUserDetailsService;
 import com.ecommerce_be.service.email.EmailService;
 import com.ecommerce_be.service.jwt.JwtService;
@@ -42,7 +44,7 @@ public class AuthService implements IAuthService{
     private final EmailService emailService;
     
     @Override
-    public String login(LoginRequest request, HttpServletResponse response){
+    public LoginResponse login(LoginRequest request, HttpServletResponse response){
         // validate email + password
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(request.email(), request.password())
@@ -50,14 +52,15 @@ public class AuthService implements IAuthService{
 
         // load user
         UserDetails userDetails = userDetailsService.loadUserByUsername(request.email());
-
+        UserDto user = userService.findByEmail(request.email());
         // generate token
         String accessToken = jwtService.generateAccessToken(userDetails);
         String refreshToken = jwtService.generateResfreshToken(userDetails);
         // Lưu refresh token vào http only cookie
         setRefreshTokenCookie(response, refreshToken);
         
-        return accessToken;
+        return new LoginResponse(accessToken,user);
+
     }
 
     @Override
@@ -84,13 +87,13 @@ public class AuthService implements IAuthService{
 
     @Override
     public void forgotPassword(String email) {
-        userRepository.findByEmail(email)
-                .orElseThrow(() -> new ResourceNotFoundException("Email not found!"));
+        
+        UserDto user = userService.findByEmail(email);
 
         String otp = String.format("%06d", new Random().nextInt(999999));
-        otpRedisService.saveOtp(email, otp);
-        emailService.sendOtpEmail(email, otp);
-    }
+        otpRedisService.saveOtp(user.email(), otp);
+        emailService.sendOtpEmail(user.email(), otp);
+    }   
 
     //  Reset password bằng OTP
     @Override
