@@ -19,6 +19,7 @@ import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
 import com.ecommerce_be.response.ApiResponse;
+import com.ecommerce_be.response.LoginResponse;
 import com.ecommerce_be.response.RegisterResponse;
 import com.ecommerce_be.service.auth.IAuthService;
 import com.ecommerce_be.service.user.IUserService;
@@ -34,7 +35,6 @@ import lombok.RequiredArgsConstructor;
 @RequestMapping("/api/v1/auth")
 public class AuthController {
     private final IAuthService authService; 
-    private final IUserService userService;
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse> register(
@@ -55,8 +55,8 @@ public class AuthController {
         HttpServletResponse response
         ){
             try{
-                String accessToken = authService.login(request, response);
-                return ResponseEntity.ok(new ApiResponse("Success!", accessToken));
+                LoginResponse loginResponse = authService.login(request, response);
+                return ResponseEntity.ok(new ApiResponse("Success!", loginResponse));
             } catch(BadCredentialsException e){
                 return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                         .body(new ApiResponse("Invalid email or password", null));
