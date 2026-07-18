@@ -16,8 +16,10 @@ import com.ecommerce_be.exception.TokenValidationException;
 import com.ecommerce_be.repository.UserRepository;
 import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.LoginRequest;
+import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
 import com.ecommerce_be.response.LoginResponse;
+import com.ecommerce_be.response.RegisterResponse;
 import com.ecommerce_be.security.user.CustomUserDetailsService;
 import com.ecommerce_be.service.email.EmailService;
 import com.ecommerce_be.service.jwt.JwtService;
@@ -61,6 +63,19 @@ public class AuthService implements IAuthService{
         
         return new LoginResponse(accessToken,user);
 
+    }
+
+    @Override
+    public RegisterResponse register(RegisterRequest request , HttpServletResponse response){
+       
+        UserDto user =  userService.createUser(request);
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername(user.email());
+        String accessToken = jwtService.generateAccessToken(userDetails);
+        String refreshToken = jwtService.generateResfreshToken(userDetails);    
+        setRefreshTokenCookie(response, refreshToken);
+
+        return new RegisterResponse(accessToken, user);
     }
 
     @Override

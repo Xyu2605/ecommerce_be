@@ -15,10 +15,11 @@ import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.exception.AlreadyExistsException;
 import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.request.ChangePasswordRequest;
-import com.ecommerce_be.request.CreateUserRequest;
+import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
 import com.ecommerce_be.response.ApiResponse;
+import com.ecommerce_be.response.RegisterResponse;
 import com.ecommerce_be.service.auth.IAuthService;
 import com.ecommerce_be.service.user.IUserService;
 
@@ -37,12 +38,12 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<ApiResponse> register(
-        @Valid @RequestBody CreateUserRequest request
-    ){
-        try{
-            UserDto user = userService.createUser(request);
-            return ResponseEntity.ok(new ApiResponse("Success!", user));
-        } catch(AlreadyExistsException e){
+            @Valid @RequestBody RegisterRequest request,
+            HttpServletResponse response) {
+        try {
+            RegisterResponse registerResponse = authService.register(request, response);
+            return ResponseEntity.ok(new ApiResponse("Register success!", registerResponse));
+        } catch (AlreadyExistsException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
                     .body(new ApiResponse(e.getMessage(), null));
         }

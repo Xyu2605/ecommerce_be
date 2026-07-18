@@ -17,7 +17,7 @@ import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.mapper.UserMapper;
 import com.ecommerce_be.repository.RoleRepository;
 import com.ecommerce_be.repository.UserRepository;
-import com.ecommerce_be.request.CreateUserRequest;
+import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.UpdateUserRequest;
 
 import lombok.RequiredArgsConstructor;
@@ -54,7 +54,7 @@ public class UserService implements IUserService{
 
     @Override
     @CacheEvict(value = "users", allEntries = true)
-    public UserDto createUser(CreateUserRequest request){
+    public UserDto createUser(RegisterRequest request){
         if(userRepository.existsByEmail(request.email())){
             throw new AlreadyExistsException("Email already exist!");
         }

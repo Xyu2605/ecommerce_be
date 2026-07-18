@@ -7,11 +7,11 @@ import org.springframework.stereotype.Component;
 import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.entities.Role;
 import com.ecommerce_be.entities.User;
-import com.ecommerce_be.request.CreateUserRequest;
+import com.ecommerce_be.request.RegisterRequest;
 
 @Component
 public class UserMapper {
-    public User toUser(CreateUserRequest dto){
+    public User toUser(RegisterRequest dto){
         var user = new User();
         user.setFirstName(dto.firstName());
         user.setLastName(dto.lastName());
