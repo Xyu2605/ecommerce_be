@@ -30,7 +30,7 @@ public class CategoryController {
 
     private final ICategoryService categoryService;
 
-    @PostMapping("/add")
+    @PostMapping("/category/add")
     public ResponseEntity<ApiResponse> addCategory(@RequestBody AddCategoryRequest request) {
         try{
             categoryService.addCategory(request);

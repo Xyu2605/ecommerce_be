@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.web.bind.annotation.CookieValue;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,12 +13,14 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce_be.dto.UserDto;
+import com.ecommerce_be.entities.User;
 import com.ecommerce_be.exception.AlreadyExistsException;
 import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
+import com.ecommerce_be.request.UpdateUserRequest;
 import com.ecommerce_be.response.ApiResponse;
 import com.ecommerce_be.response.LoginResponse;
 import com.ecommerce_be.response.RegisterResponse;
@@ -115,6 +118,42 @@ public class AuthController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ApiResponse(e.getMessage(), null));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PostMapping("/verify-otp")
+    public ResponseEntity<ApiResponse> verifyOtp(
+            @RequestParam @Email String email,
+            @RequestParam String otp) {
+        try {
+            authService.verifyOtp(email, otp);
+            return ResponseEntity.ok(new ApiResponse("OTP verified!", null));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<ApiResponse> getMe() {
+        try {
+            UserDto user = authService.getMe();
+            return ResponseEntity.ok(new ApiResponse("Success", user));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(e.getMessage(), null));
+        }
+    }
+
+    @PutMapping("/me")
+    public ResponseEntity<ApiResponse> updateMe(
+            @Valid @RequestBody UpdateUserRequest request) {
+        try {
+            UserDto user = authService.updateMe(request);
+            return ResponseEntity.ok(new ApiResponse("Update success!", user));
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse(e.getMessage(), null));

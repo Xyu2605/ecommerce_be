@@ -17,7 +17,7 @@ import lombok.RequiredArgsConstructor;
 public class JwtRedisService {
 
     private final RedisTemplate<String, Object> redisTemplate;
-    private JwtService jwtService;
+    private final JwtService jwtService;
 
     // Thêm token vào blacklist khi logout
     public void blacklistToken(String token){

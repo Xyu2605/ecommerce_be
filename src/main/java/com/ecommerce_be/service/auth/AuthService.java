@@ -13,11 +13,13 @@ import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.entities.User;
 import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.exception.TokenValidationException;
+import com.ecommerce_be.mapper.UserMapper;
 import com.ecommerce_be.repository.UserRepository;
 import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
+import com.ecommerce_be.request.UpdateUserRequest;
 import com.ecommerce_be.response.LoginResponse;
 import com.ecommerce_be.response.RegisterResponse;
 import com.ecommerce_be.security.user.CustomUserDetailsService;
@@ -44,6 +46,7 @@ public class AuthService implements IAuthService{
     private final UserRepository userRepository;
     private final OtpRedisService otpRedisService;
     private final EmailService emailService;
+    private final UserMapper userMapper;
     
     @Override
     public LoginResponse login(LoginRequest request, HttpServletResponse response){
@@ -113,22 +116,23 @@ public class AuthService implements IAuthService{
     //  Reset password bằng OTP
     @Override
     public void resetPassword(ResetPasswordRequest request) {
-        // 1. Check password khớp
         if (!request.newPassword().equals(request.confirmPassword())) {
             throw new IllegalArgumentException("Passwords do not match!");
         }
 
-        // 2. Verify OTP
-        if (!otpRedisService.verifyOtp(request.email(), request.otp())) {
-            throw new IllegalArgumentException("Invalid or expired OTP!");
+        // Check OTP đã verify chưa thay vì verify lại
+        if (!otpRedisService.isOtpVerified(request.email())) {
+            throw new IllegalArgumentException("OTP not verified or expired!");
         }
 
-        // 3. Cập nhật password
         User user = userRepository.findByEmail(request.email())
                 .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
 
         user.setPassword(passwordEncoder.encode(request.newPassword()));
         userRepository.save(user);
+
+        // Xóa verified flag sau khi reset xong
+        otpRedisService.deleteVerifiedOtp(request.email());
     }
 
     
@@ -174,5 +178,31 @@ public class AuthService implements IAuthService{
             throw new TokenValidationException("Invalid refresh token!");
         }
         return jwtService.generateAccessToken(userDetails);
+    }
+
+    @Override
+    public void verifyOtp(String email, String otp) {
+        if (!otpRedisService.verifyOtp(email, otp)) {
+            throw new IllegalArgumentException("Invalid or expired OTP!");
+        }
+        // ưu lại OTP đã verify để dùng ở reset password
+        // Không xóa OTP ở đây mà chỉ đánh dấu đã verify
+        otpRedisService.markOtpVerified(email);
+    }
+
+    @Override
+    public UserDto getMe() {
+        User user = userService.getAuthenticatedUser();
+        return userMapper.toDto(user);
+    }
+
+    @Override
+    public UserDto updateMe(UpdateUserRequest request) {
+        User user = userService.getAuthenticatedUser();
+
+        user.setFirstName(request.firstName());
+        user.setLastName(request.lastName());
+
+        return userMapper.toDto(userRepository.save(user));
     }
 }

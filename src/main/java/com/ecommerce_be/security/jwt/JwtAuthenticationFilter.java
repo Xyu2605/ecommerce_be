@@ -43,7 +43,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         try {
             String token = authHeader.substring(7);
             if(jwtRedisService.isBlacklisted(token)){
-                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setContentType("application/json");
+            response.getWriter().write("""
+                {"message":"Token is blacklisted"}
+            """);
+            return;
             }
 
             String email = jwtService.extractUsername(token);

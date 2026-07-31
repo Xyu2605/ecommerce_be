@@ -36,12 +36,7 @@ public class ProductController {
 
     private final IProductService productService;
 
-    @Operation(summary = "Add new product")
-    @ApiResponses({
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Add product success"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
-    })
-    @PostMapping("/add")
+    @PostMapping("/product/add")
     public ResponseEntity<ApiResponse> addProduct(@Valid @RequestBody AddProductRequest request){
         try{
             ProductDto product = productService.addProduct(request);
@@ -52,11 +47,6 @@ public class ProductController {
         }
     }
 
-    @Operation(summary = "Get all product")
-    @ApiResponses({
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Success"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
-    })
     @GetMapping("/all")
     public ResponseEntity<ApiResponse> getAllProducts(){
         try{
@@ -68,12 +58,6 @@ public class ProductController {
         }
     }
 
-
-    @Operation(summary = "Get product by id")
-    @ApiResponses({
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Success"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
-    })
     @GetMapping("/product/{productId}/product")
     public ResponseEntity<ApiResponse> getProductById(@PathVariable Long productId){
         try{
@@ -85,12 +69,6 @@ public class ProductController {
         }
     }
 
-
-    @Operation(summary = "Get product by name")
-    @ApiResponses({
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Success"),
-        @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "500", description = "Internal server error")
-    })
     @GetMapping("/product/by/name")
     public ResponseEntity<ApiResponse> getProductsByName(@RequestParam String name){
         try{
@@ -102,7 +80,6 @@ public class ProductController {
         }
     }
 
-    @Operation(summary = "Get products by brand")
     @GetMapping("/product/by/brand")
     public ResponseEntity<ApiResponse> getProductsByBrand(@RequestParam String brand){
         try {
@@ -114,7 +91,6 @@ public class ProductController {
         }
     }
 
-    @Operation(summary = "Update product")
     @PutMapping("/product/{productId}/update")
     public ResponseEntity<ApiResponse> updateProduct(
             @PathVariable Long productId,
@@ -144,7 +120,7 @@ public class ProductController {
     }
 
     @GetMapping("/product/by/category-and-brand")
-    public ResponseEntity<ApiResponse> getProductsByCategoryAndBrand(
+    public ResponseEntity<ApiResponse> findProductsByCategoryAndBrand(
         @RequestParam String category,
         @RequestParam String brand
     ){

@@ -11,4 +11,5 @@ public final class RedisKey {
     public static final String PAYMENT = "PAYMENT:";
     public static final String BLACKLIST_PREFIX = "JWT:BLACKLIST:";
     public static final String OTP_PREFIX = "OTP:RESET:";
+    public static final String OTP_VERIFIED_PREFIX = "OTP:VERIFIED:"; 
 }    

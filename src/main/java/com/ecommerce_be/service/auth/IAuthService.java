@@ -1,9 +1,11 @@
 package com.ecommerce_be.service.auth;
 
+import com.ecommerce_be.dto.UserDto;
 import com.ecommerce_be.request.ChangePasswordRequest;
 import com.ecommerce_be.request.LoginRequest;
 import com.ecommerce_be.request.RegisterRequest;
 import com.ecommerce_be.request.ResetPasswordRequest;
+import com.ecommerce_be.request.UpdateUserRequest;
 import com.ecommerce_be.response.LoginResponse;
 import com.ecommerce_be.response.RegisterResponse;
 
@@ -18,4 +20,7 @@ public interface IAuthService {
     public void changePassword(ChangePasswordRequest request);
     public void forgotPassword(String email);
     public void resetPassword(ResetPasswordRequest request);
+    public void verifyOtp(String email, String otp);
+    public UserDto getMe();
+    public UserDto updateMe(UpdateUserRequest request);
 }
