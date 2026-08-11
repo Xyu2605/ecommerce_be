@@ -52,7 +52,7 @@ public class CategoryController {
         }
     }
 
-    @GetMapping("/category/{id}/category")
+    @GetMapping("/category/by/id/{id}")
     public ResponseEntity<ApiResponse> getCategoryById(@PathVariable Long id){
         try{
             CategoryDto category = categoryService.getCategoryById(id);
@@ -63,7 +63,7 @@ public class CategoryController {
         }
     }
 
-    @GetMapping("/category/{name}/category")
+    @GetMapping("/category/by/name/{name}")
     public ResponseEntity<ApiResponse> getCategoryByName(@PathVariable String name){
         try{
             CategoryDto category = categoryService.getCategoryByName(name);
@@ -85,7 +85,7 @@ public class CategoryController {
         }
     }
 
-    @DeleteMapping("category/{id}/delete")
+    @DeleteMapping("/category/{id}/delete")
     public ResponseEntity<ApiResponse> deleteCategory(@PathVariable Long id){
         try{
             categoryService.deleteCategoryById(id);

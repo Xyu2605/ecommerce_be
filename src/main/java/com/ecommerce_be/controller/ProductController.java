@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.ecommerce_be.dto.ProductSectionDto;
 import com.ecommerce_be.dto.ProductDto;
 import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.request.AddProductRequest;
@@ -48,13 +49,28 @@ public class ProductController {
     }
 
     @GetMapping("/all")
-    public ResponseEntity<ApiResponse> getAllProducts(){
-        try{
-            List<ProductDto> products = productService.getAllProducts();
+    public ResponseEntity<ApiResponse> getAllProducts(
+            @RequestParam(required = false) Long categoryId,
+            @RequestParam(required = false) String brand,
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String sort) {
+        try {
+            List<ProductDto> products;
+
+            if (categoryId != null) {
+                products = productService.getProductsByCategoryId(categoryId);
+            } else if (name != null) {
+                products = productService.getProductsByName(name);
+            } else if (brand != null) {
+                products = productService.getProductsByBrand(brand);
+            } else {
+                products = productService.getAllProducts();
+            }
+
             return ResponseEntity.ok(new ApiResponse("Success", products));
-        } catch(Exception e){
+        } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse("Error: " + e.getMessage(), null));
+                    .body(new ApiResponse(e.getMessage(), null));
         }
     }
 
@@ -157,4 +173,16 @@ public class ProductController {
                     .body(new ApiResponse("Error: " + e.getMessage(), null));
         }
     }
+
+    @GetMapping("/product/get-section/by/categories")
+    public ResponseEntity<ApiResponse> getSectionProductByCategory(){
+        try {
+            List<ProductSectionDto> sections = productService.getSectionProductByCategory();
+            return ResponseEntity.ok(new ApiResponse("sucess", sections));
+        } catch (ResourceNotFoundException e){
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(new ApiResponse(e.getMessage(),null));
+        }
+    }
+
 }

@@ -25,29 +25,7 @@ public class CartItemService implements ICartItemService {
     private final CartItemRepository cartItemRepository;
     private final CartService cartService;
     private final CartItemMapper cartItemMapper;
-    private final ProductRepository productRepository;
     private final CartRepository cartRepository;
-
-    @Override
-    @Transactional
-    @CacheEvict(value = "carts", key = "#cartId")
-    public CartItemDto addItemToCart(Long cartId, Long productId, int quantity) {
-        Cart cart = cartService.findById(cartId); 
-        Product product = getProductById(productId);
-
-        CartItem cartItem = cartItemRepository
-                .findByCartIdAndProductId(cartId, productId)
-                .orElseGet(() -> buildNewCartItem(cart, product));
-
-        validateInventory(product, cartItem.getQuantity() + quantity);
-
-        cartItem.setQuantity(cartItem.getQuantity() + quantity);
-        CartItem savedItem = cartItemRepository.save(cartItem);
-
-        updateCartTotal(cart);
-
-        return cartItemMapper.toDto(savedItem);
-    }
 
     @Override
     @Transactional
@@ -85,23 +63,10 @@ public class CartItemService implements ICartItemService {
                 .orElseThrow(() -> new ResourceNotFoundException("Item not found in cart!"));
     }
 
-    private Product getProductById(Long productId) {
-        return productRepository.findById(productId)
-                .orElseThrow(() -> new ResourceNotFoundException("Product not found!"));
-    }
 
     private CartItem getCartItemOrThrow(Long cartId, Long productId) {
         return cartItemRepository.findByCartIdAndProductId(cartId, productId)
                 .orElseThrow(() -> new ResourceNotFoundException("Item not found in cart!"));
-    }
-
-    private CartItem buildNewCartItem(Cart cart, Product product) {
-        CartItem newItem = new CartItem();
-        newItem.setCart(cart);
-        newItem.setProduct(product);
-        newItem.setQuantity(0);
-        newItem.setUnitPrice(product.getPrice());
-        return newItem;
     }
 
     private void validateInventory(Product product, int quantity) {

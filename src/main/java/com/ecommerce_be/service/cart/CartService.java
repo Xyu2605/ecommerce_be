@@ -11,14 +11,18 @@ import com.ecommerce_be.entities.Product;
 import com.ecommerce_be.entities.User;
 import com.ecommerce_be.exception.InsufficientInventoryException;
 import com.ecommerce_be.exception.ResourceNotFoundException;
+import com.ecommerce_be.mapper.CartItemMapper;
 import com.ecommerce_be.mapper.CartMapper;
 import com.ecommerce_be.repository.CartItemRepository;
 import com.ecommerce_be.repository.CartRepository;
 import com.ecommerce_be.repository.ProductRepository;
 import com.ecommerce_be.repository.UserRepository;
+import com.ecommerce_be.service.product.ProductService;
+import com.ecommerce_be.service.user.UserService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import lombok.val;
 
 @Service
 @RequiredArgsConstructor
@@ -27,22 +31,22 @@ public class CartService implements ICartService{
     private final CartMapper cartMapper;
     private final CartRepository cartRepository;
     private final UserRepository userRepository;
-    private final ProductRepository productRepository;
     private final CartItemRepository cartItemRepository;
+    private final ProductService productService;
 
     private CartItem createItem(Cart cart, Product product){
-        CartItem item = new CartItem();
-        item.setCart(cart);
-        item.setProduct(product);
-        item.setQuantity(0);
-        item.setUnitPrice(product.getPrice());
-        return item;
+        CartItem newItem = new CartItem();
+        newItem.setCart(cart);
+        newItem.setProduct(product);
+        newItem.setQuantity(0);
+        newItem.setUnitPrice(product.getPrice());
+        return newItem;
     }
 
     public Cart getOrCreateCart(Long userId){
         User user = userRepository.findById(userId)
                     .orElseThrow(()-> new ResourceNotFoundException("User not found!"));
-        
+
         return cartRepository.findByUserId(userId)
                 .orElseGet(() -> {
                     Cart cart = new Cart();
@@ -57,29 +61,26 @@ public class CartService implements ICartService{
     public CartDto addItemToCart(Long userId, Long productId, int quantity){
         Cart cart = getOrCreateCart(userId);
 
-        Product product = productRepository.findById(productId)
-                            .orElseThrow(()-> new ResourceNotFoundException("Product not found!"));
+        Product product = productService.getProductEntityById(productId);
+        validateInventory(product, quantity);
 
-        // check xem sản phẩm đã có trong cart chưa
-        CartItem cartItem = cartItemRepository
-            .findByCartIdAndProductId(cart.getId(), productId)
-            .orElseGet(() -> {
-                CartItem newItem = createItem(cart, product);
-                cart.getItems().add(newItem);
-                return newItem;
-            });
-
-
-        // check kho có đủ không
+        // check xem sản phẩm đã có trong cart chưa. nếu chưa thì tạo mới item trong card
+        CartItem cartItem = cartItemRepository.findByCartIdAndProductId(cart.getId(), productId)
+                            .orElseGet(()-> {
+                                CartItem newItem = createItem(cart, product);
+                                cart.getItems().add(newItem);
+                                return newItem;
+                            });
+        
         int newQuantity = cartItem.getQuantity() + quantity;
-        if (newQuantity > product.getInventory()) {
-            throw new InsufficientInventoryException(
-                    "Only " + product.getInventory() + " items available");
+        if(newQuantity > product.getInventory()){
+            throw new InsufficientInventoryException("Only " + product.getInventory() + " available");
         }
+
         cartItem.setQuantity(newQuantity);
         cart.updateTotalAmount();
-        Cart savedCart = cartRepository.save(cart);
 
+        Cart savedCart  = cartRepository.save(cart);
         return cartMapper.toDto(savedCart);
     }
 
@@ -97,6 +98,7 @@ public class CartService implements ICartService{
         if(quantity <= 0){
             cart.getItems().remove(cartItem);
         } else{
+            validateInventory(cartItem.getProduct(), quantity);
             cartItem.setQuantity(quantity);
         }
         cart.updateTotalAmount();
@@ -152,6 +154,13 @@ public class CartService implements ICartService{
         Cart cart = cartRepository.findById(cartId)
                     .orElseThrow(()-> new ResourceNotFoundException("Cart not found"));
         return cart;
+    }
+
+    private void validateInventory(Product product, int quantity) {
+        if (quantity > product.getInventory()) {
+            throw new InsufficientInventoryException(
+                    "Only " + product.getInventory() + " items available!");
+        }
     }
 
 }

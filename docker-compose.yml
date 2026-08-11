@@ -79,5 +79,5 @@ networks:
     driver: bridge
 
 
-# Run: docker compose --env-file .env.prod up --build
+# docker compose --env-file .env.prod up --build
 # mvn spring-boot:run "-Dspring-boot.run.profiles=dev"

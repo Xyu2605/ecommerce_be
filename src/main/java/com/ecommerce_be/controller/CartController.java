@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/carts")
+@RequestMapping("/api/v1/cart")
 public class CartController {
     private final ICartService cartService;
     private final IUserService userService;
@@ -30,7 +30,7 @@ public class CartController {
         return userService.getAuthenticatedUser().getId();
     }
 
-    @GetMapping("/cart")
+    @GetMapping
     public ResponseEntity<ApiResponse> getCart(){
         try{
             CartDto cart = cartService.getCartByUserId(getAuthentucatedUserId());

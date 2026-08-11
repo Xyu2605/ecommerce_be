@@ -4,7 +4,6 @@ import com.ecommerce_be.dto.CartItemDto;
 
 public interface ICartItemService {
     
-    CartItemDto addItemToCart(Long cartId, Long productId, int quantity);
     CartItemDto updateItemQuantity(Long cartId, Long productId, int quantity);
     CartItemDto getCartItem(Long cartId, Long productId);
     void removeItemFromCart(Long cartId, Long productId);

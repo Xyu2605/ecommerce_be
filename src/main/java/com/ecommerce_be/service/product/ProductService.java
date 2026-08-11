@@ -1,21 +1,28 @@
 package com.ecommerce_be.service.product;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
 import com.ecommerce_be.dto.ProductDto;
+import com.ecommerce_be.dto.ProductSectionDto;
 import com.ecommerce_be.entities.Category;
 import com.ecommerce_be.entities.Product;
 import com.ecommerce_be.exception.ResourceNotFoundException;
+import com.ecommerce_be.mapper.CategoryMapper;
 import com.ecommerce_be.mapper.ProductMapper;
 import com.ecommerce_be.repository.CategoryRepository;
 import com.ecommerce_be.repository.ProductRepository;
 import com.ecommerce_be.request.AddProductRequest;
 import com.ecommerce_be.request.UpdateProductRequest;
+import com.ecommerce_be.service.category.CategoryService;
 
 import lombok.RequiredArgsConstructor;
 
@@ -26,6 +33,8 @@ public class ProductService implements IProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final ProductMapper productMapper;
+    private final CategoryService categoryService;
+    private final CategoryMapper categoryMapper;
     
     @Override
     // xóa cache khi thêm mới
@@ -64,11 +73,14 @@ public class ProductService implements IProductService {
     }
 
     @Override
-    // xóa cache khi xóa
     @CacheEvict(value = "products", allEntries = true)
-    public void deleteProductById(Long productId){
-        productRepository.findById(productId).ifPresentOrElse(productRepository::delete,
-                                                        ()-> new ResourceNotFoundException("Product not foound"));
+    public void deleteProductById(Long productId) {
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() ->
+                        new ResourceNotFoundException("Product not found with id: " + productId)
+                );
+
+        productRepository.delete(product);
     }
 
     @Override
@@ -135,6 +147,25 @@ public class ProductService implements IProductService {
     }
 
     @Override
+    public List<ProductDto> getProductsByCategoryIdLimit(Long categoryId, int limit) {
+        Pageable pageable = PageRequest.of(0, limit);
+        Page<Product> page = productRepository.findByCategoryId(categoryId, pageable);
+        return page.getContent()
+                .stream()
+                .map(productMapper::toDto)
+                .toList();
+    }
+
+    @Override
+    @Cacheable(value = "productsByCategory", key = "#categoryId")
+    public List<ProductDto> getProductsByCategoryId(Long categoryId) {
+        return productRepository.findByCategoryId(categoryId)
+                .stream()
+                .map(productMapper::toDto)
+                .collect(Collectors.toList());
+    }
+
+    @Override
     @Cacheable(value = "products", key = "'brand:' + #brand")
     public List<ProductDto> getProductsByBrand(String brand) {
         return productRepository.findByBrand(brand)
@@ -174,5 +205,17 @@ public class ProductService implements IProductService {
     @Cacheable(value = "products", key = "'count produts by:' + #brand + #name")
     public Long countProductsByBrandAndName(String brand, String name){
         return productRepository.countByBrandAndName(brand, name);
+    }
+
+    @Override 
+    public List<ProductSectionDto> getSectionProductByCategory(){
+        List<Category> categories = categoryService.getAllCategories();
+        List<ProductSectionDto> sections = new ArrayList<>();
+        for(Category category : categories){
+            List<ProductDto> products = getProductsByCategoryIdLimit(category.getId(), 8);
+            sections.add(new ProductSectionDto(categoryMapper.toDto(category), products));
+        }
+
+        return sections;
     }
 }

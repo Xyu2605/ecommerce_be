@@ -23,7 +23,7 @@ import lombok.RequiredArgsConstructor;
 
 @RequiredArgsConstructor
 @RestController
-@RequestMapping("/api/v1/cartItems")
+@RequestMapping("/api/v1/cart-items")
 public class CartItemController {
 
     private final ICartItemService cartItemService;
@@ -36,25 +36,6 @@ public class CartItemController {
         return cartService.getCartByUserId(user.getId()).cartId();
     }
 
-    @PostMapping("/item/add")
-    public ResponseEntity<ApiResponse> addItemToCart(
-            @RequestParam Long productId,
-            @RequestParam int quantity) {
-        try {
-            Long cartId = getAuthenticatedCartId();
-            CartItemDto item = cartItemService.addItemToCart(cartId, productId, quantity);
-            return ResponseEntity.ok(new ApiResponse("Item added!", item));
-        } catch (ResourceNotFoundException e) {
-            return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                    .body(new ApiResponse(e.getMessage(), null));
-        } catch (InsufficientInventoryException e) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .body(new ApiResponse(e.getMessage(), null));
-        } catch (Exception e) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse(e.getMessage(), null));
-        }
-    }
 
     @DeleteMapping("/item/remove")
     public ResponseEntity<ApiResponse> removeItemFromCart(@RequestParam Long productId) {
