@@ -11,14 +11,11 @@ import com.ecommerce_be.entities.Product;
 import com.ecommerce_be.entities.User;
 import com.ecommerce_be.exception.InsufficientInventoryException;
 import com.ecommerce_be.exception.ResourceNotFoundException;
-import com.ecommerce_be.mapper.CartItemMapper;
 import com.ecommerce_be.mapper.CartMapper;
 import com.ecommerce_be.repository.CartItemRepository;
 import com.ecommerce_be.repository.CartRepository;
-import com.ecommerce_be.repository.ProductRepository;
 import com.ecommerce_be.repository.UserRepository;
 import com.ecommerce_be.service.product.ProductService;
-import com.ecommerce_be.service.user.UserService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;

@@ -2,14 +2,15 @@ package com.ecommerce_be.service.product;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.stereotype.Service;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
 
 import com.ecommerce_be.dto.ProductDto;
 import com.ecommerce_be.dto.ProductSectionDto;
@@ -37,8 +38,7 @@ public class ProductService implements IProductService {
     private final CategoryMapper categoryMapper;
     
     @Override
-    // xóa cache khi thêm mới
-    @CacheEvict(value = "products", key = "'all'")
+    @CacheEvict(value = {"products", "productSections"}, allEntries = true)
     public ProductDto addProduct(AddProductRequest request){
 
         Category category = categoryRepository.findById(request.categoryId())
@@ -73,7 +73,7 @@ public class ProductService implements IProductService {
     }
 
     @Override
-    @CacheEvict(value = "products", allEntries = true)
+    @CacheEvict(value = {"products", "productSections"}, allEntries = true)
     public void deleteProductById(Long productId) {
         Product product = productRepository.findById(productId)
                 .orElseThrow(() ->
@@ -84,8 +84,7 @@ public class ProductService implements IProductService {
     }
 
     @Override
-    // xóa cache khi update
-    @CacheEvict(value = "products", allEntries = true)
+    @CacheEvict(value = {"products", "productSections"}, allEntries = true)
     public ProductDto updateProduct(UpdateProductRequest request, Long productId){
     
         Product updatedProduct =  productRepository.findById(productId)
@@ -207,15 +206,30 @@ public class ProductService implements IProductService {
         return productRepository.countByBrandAndName(brand, name);
     }
 
-    @Override 
+    @Override
+    @Cacheable(value = "productSections", key = "'all'")
     public List<ProductSectionDto> getSectionProductByCategory(){
         List<Category> categories = categoryService.getAllCategories();
-        List<ProductSectionDto> sections = new ArrayList<>();
-        for(Category category : categories){
-            List<ProductDto> products = getProductsByCategoryIdLimit(category.getId(), 8);
-            sections.add(new ProductSectionDto(categoryMapper.toDto(category), products));
+        if (categories.isEmpty()) {
+            return List.of();
         }
 
-        return sections;
+        List<Long> categoryIds = categories.stream().map(Category::getId).toList();
+        Map<Long, List<ProductDto>> productsByCategory = productRepository.findByCategoryIdIn(categoryIds)
+                .stream()
+                .collect(Collectors.groupingBy(
+                        product -> product.getCategory() != null ? product.getCategory().getId() : null,
+                        Collectors.mapping(productMapper::toDto, Collectors.toList())
+                ));
+
+        return categories.stream()
+                .map(category -> {
+                    List<ProductDto> products = productsByCategory.getOrDefault(category.getId(), List.of());
+                    if (products.size() > 8) {
+                        products = new ArrayList<>(products.subList(0, 8));
+                    }
+                    return new ProductSectionDto(categoryMapper.toDto(category), products);
+                })
+                .toList();
     }
 }

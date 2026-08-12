@@ -34,7 +34,7 @@ services:
       timeout: 5s
       retries: 5
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     networks:
@@ -45,6 +45,11 @@ services:
     container_name: spring-redis
     ports:
       - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${SPRING_REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     volumes:
       - redis-data:/data
     env_file: .env.dev
@@ -81,3 +86,4 @@ networks:
 
 # docker compose --env-file .env.prod up --build
 # mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
+# docker exec -it ecommerce_db psql -U postgres -d ecommercedb
