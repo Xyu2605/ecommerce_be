@@ -4,6 +4,7 @@ package com.ecommerce_be.controller;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 
 import lombok.RequiredArgsConstructor;
@@ -30,7 +31,7 @@ import com.ecommerce_be.service.image.IImageService;
 public class ImageController {
     private final IImageService imageService;
 
-    @PostMapping("/upload")
+    @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse> saveImages(
             @RequestParam List<MultipartFile> files,
             @RequestParam Long productId){

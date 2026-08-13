@@ -36,3 +36,5 @@ build/
 
 /application-dev
 
+# mvn clean package -DskipTests
+# docker compose --env-file .env.dev up -d --build --force-recreate app

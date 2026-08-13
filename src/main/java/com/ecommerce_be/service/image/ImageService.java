@@ -41,7 +41,7 @@ public class ImageService implements IImageService {
         Image image = imageRepository.findById(imageId)
                 .orElseThrow(()-> new ResourceNotFoundException("Image not found with id: " + imageId));
         
-        return image;
+        return imageMapper.toImageDto(image.getId(), image.getFileName(), image.getDownloadUrl());
     }
 
     

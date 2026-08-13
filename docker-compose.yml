@@ -87,3 +87,5 @@ networks:
 # docker compose --env-file .env.prod up --build
 # mvn spring-boot:run "-Dspring-boot.run.profiles=dev"
 # docker exec -it ecommerce_db psql -U postgres -d ecommercedb
+# mvn clean package -DskipTests
+# docker compose --env-file .env.dev up -d --build --force-recreate app

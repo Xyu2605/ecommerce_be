@@ -207,7 +207,7 @@ public class ProductService implements IProductService {
     }
 
     @Override
-    @Cacheable(value = "productSections", key = "'all'")
+    // @Cacheable(value = "productSections", key = "'all'")
     public List<ProductSectionDto> getSectionProductByCategory(){
         List<Category> categories = categoryService.getAllCategories();
         if (categories.isEmpty()) {
