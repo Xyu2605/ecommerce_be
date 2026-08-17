@@ -98,7 +98,7 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll() 
                 .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
-                .requestMatchers(HttpMethod.GET,"/api/v1/images/***").permitAll()
+                .requestMatchers(HttpMethod.GET,"/api/v1/images/**").permitAll()
                 .requestMatchers("/api/v1/payments/vnpay-callback").permitAll()
                 
                 // Chỉ có admin mới có quyền thực hiện
@@ -110,9 +110,9 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/v1/categories/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/categories/**").hasRole("ADMIN")
 
-                .requestMatchers(HttpMethod.POST, "/api/v1/images/***").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/v1/images/***").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.DELETE, "/api/v1/images/***").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.POST, "/api/v1/images/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/images/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/images/**").hasRole("ADMIN")
 
                 .requestMatchers("/api/v1/admin/payments/**").hasRole("ADMIN")
                 .anyRequest().authenticated()

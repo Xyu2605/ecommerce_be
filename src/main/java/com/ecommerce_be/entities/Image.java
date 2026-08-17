@@ -25,7 +25,7 @@ public class Image {
 
     private String fileName;
     private String fileType;
-    private String downloadUrl; // lưu fileName từ MinIO
+    private String downloadUrl; // URL dùng để download ảnh từ MinIO
 
     @ManyToOne
     @JoinColumn(name = "product_id")

@@ -8,7 +8,8 @@ import com.ecommerce_be.dto.ImageDto;
 import com.ecommerce_be.entities.Image;
 
 public interface IImageService {
-    Image getImageById(Long imageId);
+    Image getEntityImageById(Long imageId);
+    ImageDto getImageById(Long imageId);
     void deleteImageById(Long imageId);
     List<ImageDto> saveImages(List<MultipartFile> files, Long productId);
     void updateImage(MultipartFile file, Long imageId);

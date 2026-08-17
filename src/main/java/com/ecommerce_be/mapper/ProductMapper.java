@@ -29,7 +29,7 @@ public class ProductMapper {
             product.getImages() != null
                 ? product.getImages()
                     .stream()
-                    .map(imageMapper::toImageDto)
+                    .map(imageMapper::toDto)
                     .collect(Collectors.toList())
                 : List.of()
         );

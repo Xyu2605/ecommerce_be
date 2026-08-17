@@ -49,7 +49,7 @@ public class ImageController {
     @GetMapping("/image/download/{imageId}")
     public ResponseEntity<ApiResponse> downloadImage(@PathVariable Long imageId){
         try{
-            Image image = imageService.getImageById(imageId);
+            ImageDto image = imageService.getImageById(imageId);
 
             return ResponseEntity.ok(new ApiResponse("sussces", image));
         } catch(Exception e) {

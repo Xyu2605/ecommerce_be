@@ -7,7 +7,7 @@ import com.ecommerce_be.entities.Image;
 
 @Component
 public class ImageMapper {
-    public ImageDto toImageDto(Image image){
+    public ImageDto toDto(Image image){
         return new ImageDto(image.getId(), image.getFileName(), image.getDownloadUrl());
     }
 

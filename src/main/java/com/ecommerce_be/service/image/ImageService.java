@@ -36,12 +36,16 @@ public class ImageService implements IImageService {
     private String bucketName;
 
     @Override
+    public ImageDto getImageById(Long imageId){
+        return imageMapper.toDto(getEntityImageById(imageId));
+    }
+
+    @Override
     @Cacheable(value = "images" , key = "#imageId")
-    public Image getImageById(Long imageId){
+    public Image getEntityImageById(Long imageId){
         Image image = imageRepository.findById(imageId)
-                .orElseThrow(()-> new ResourceNotFoundException("Image not found with id: " + imageId));
-        
-        return imageMapper.toImageDto(image.getId(), image.getFileName(), image.getDownloadUrl());
+            .orElseThrow(()-> new ResourceNotFoundException("Image not found with id: " + imageId));
+        return image;
     }
 
     
@@ -79,7 +83,7 @@ public class ImageService implements IImageService {
 
                 Image savedImage = imageRepository.save(image);
                 
-                ImageDto imageDto = imageMapper.toImageDto(savedImage);
+                ImageDto imageDto = imageMapper.toDto(savedImage);
                 savedImageDto.add(imageDto);
 
             } catch (Exception e) {
@@ -92,7 +96,7 @@ public class ImageService implements IImageService {
     @Override
     @CacheEvict(value = "images", key = "#imageId")
     public void updateImage(MultipartFile file, Long imageId) {
-        Image image = getImageById(imageId);
+        Image image = getEntityImageById(imageId);
 
         try {
             // Xóa file cũ trên MinIO
