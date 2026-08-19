@@ -41,7 +41,8 @@ jwt:
   refresh-expiration: 604800000
 
 minio:
-  url: http://localhost:9000
+  url: http://minio:9000
+  public-url: http://localhost:9000
   access-key: minioadmin
   secret-key: your_strong_password
   bucket-name: images

@@ -13,7 +13,7 @@ import io.minio.GetObjectArgs;
 import io.minio.MakeBucketArgs;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
-import io.minio.RemoveObjectsArgs;
+import io.minio.RemoveObjectArgs;
 import lombok.RequiredArgsConstructor;
 
 @Service
@@ -23,6 +23,9 @@ public class MinioService {
 
     @Value("${minio.bucket-name}")
     private String bucketName;
+
+    @Value("${minio.public-url}")
+    private String minioPublicUrl;
 
     public String uploadFile(MultipartFile file){
         try{
@@ -69,13 +72,18 @@ public class MinioService {
 
     public void deleteFile(String fileName){
         try{
-            minioClient.removeObjects(
-                RemoveObjectsArgs.builder()
-                .bucket(fileName)
+            minioClient.removeObject(
+                RemoveObjectArgs.builder()
+                .bucket(bucketName)
+                .object(fileName)
                 .build()
             );
         } catch(Exception e) {
             throw new RuntimeException("Error deleting file from MinIO: " + e.getMessage());
         }
+    }
+
+    public String getPublicUrl(String storedFileName){
+        return minioPublicUrl + "/" + bucketName + "/" + storedFileName;
     }
 }

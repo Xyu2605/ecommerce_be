@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce_be.dto.CartDto;
+import com.ecommerce_be.entities.User;
 import com.ecommerce_be.exception.InsufficientInventoryException;
 import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.response.ApiResponse;
@@ -44,23 +45,17 @@ public class CartController {
         }
     }
 
-    @PostMapping("/add")
-    public ResponseEntity<ApiResponse> addItemToCart(
-        @RequestParam Long productId,
-        @RequestParam int quantity
-    ){
+    @PostMapping("/add-item")
+    public ResponseEntity<ApiResponse> addItemToCart(@RequestParam Long productId, @RequestParam int quantity){
         try{
             CartDto cart = cartService.addItemToCart(getAuthentucatedUserId(), productId, quantity);
-            return ResponseEntity.ok(new ApiResponse("Success", cart));
+            return ResponseEntity.ok(new ApiResponse("Success!", cart));
         } catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(new ApiResponse(e.getMessage(), null));
         } catch(InsufficientInventoryException e){
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                     .body(new ApiResponse(e.getMessage(),null));
-        } catch(Exception e){
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .body(new ApiResponse(e.getMessage(), null));
         }
     }
 
@@ -84,7 +79,7 @@ public class CartController {
     @DeleteMapping("/remove")
     public ResponseEntity<ApiResponse> removeItemFromCart(@RequestParam Long productId){
         try{
-            CartDto cart = cartService.removeItemFromCart(getAuthentucatedUserId(), productId);
+            CartDto cart = cartService.removeItem(getAuthentucatedUserId(), productId);
             return ResponseEntity.ok(new ApiResponse("Success", cart));
         } catch(ResourceNotFoundException e){
             return ResponseEntity.status(HttpStatus.NOT_FOUND)

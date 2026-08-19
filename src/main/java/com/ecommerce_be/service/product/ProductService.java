@@ -60,12 +60,12 @@ public class ProductService implements IProductService {
     }
     
     @Override
+    @Cacheable(value = "products", key = "#productId")
     public ProductDto getProductById(Long productId){
         return productMapper.toDto(getProductEntityById(productId));
     }
 
     @Override
-    @Cacheable(value = "products", key = "#productId")
     public Product getProductEntityById(Long productId) {
         return productRepository.findById(productId)
                 .orElseThrow(() ->

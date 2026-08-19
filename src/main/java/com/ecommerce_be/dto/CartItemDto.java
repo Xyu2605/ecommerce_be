@@ -6,7 +6,8 @@ public record CartItemDto(
     Long itemId,
     Integer quantity,
     BigDecimal initPrice,
-    ProductDto dto
+    BigDecimal totalPrice,
+    ProductDto product
 ) {
     
 }

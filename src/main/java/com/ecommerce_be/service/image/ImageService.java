@@ -28,7 +28,7 @@ public class ImageService implements IImageService {
     private final ProductRepository productRepository;
     private final MinioService minioService;
     private final ImageMapper imageMapper;
-    
+
     @Value("${minio.url}")
     private String minioUrl;
 
@@ -36,12 +36,12 @@ public class ImageService implements IImageService {
     private String bucketName;
 
     @Override
+    @Cacheable(value = "images", key = "#imageId")
     public ImageDto getImageById(Long imageId){
         return imageMapper.toDto(getEntityImageById(imageId));
     }
 
     @Override
-    @Cacheable(value = "images" , key = "#imageId")
     public Image getEntityImageById(Long imageId){
         Image image = imageRepository.findById(imageId)
             .orElseThrow(()-> new ResourceNotFoundException("Image not found with id: " + imageId));
@@ -79,7 +79,7 @@ public class ImageService implements IImageService {
                 image.setFileName(file.getOriginalFilename());
                 image.setFileType(file.getContentType());
                 image.setProduct(product);
-                image.setDownloadUrl(minioUrl + "/" + bucketName + "/" + storedFileName);
+                image.setDownloadUrl(minioService.getPublicUrl(storedFileName));
 
                 Image savedImage = imageRepository.save(image);
                 

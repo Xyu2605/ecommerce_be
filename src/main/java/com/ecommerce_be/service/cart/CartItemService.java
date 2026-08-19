@@ -13,7 +13,7 @@ import com.ecommerce_be.exception.ResourceNotFoundException;
 import com.ecommerce_be.mapper.CartItemMapper;
 import com.ecommerce_be.repository.CartItemRepository;
 import com.ecommerce_be.repository.CartRepository;
-import com.ecommerce_be.repository.ProductRepository;
+import com.ecommerce_be.service.product.ProductService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -22,62 +22,4 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class CartItemService implements ICartItemService {
 
-    private final CartItemRepository cartItemRepository;
-    private final CartService cartService;
-    private final CartItemMapper cartItemMapper;
-    private final CartRepository cartRepository;
-
-    @Override
-    @Transactional
-    @CacheEvict(value = "carts", key = "#cartId")
-    public void removeItemFromCart(Long cartId, Long productId) {
-        Cart cart = cartService.findById(cartId);
-        CartItem item = getCartItemOrThrow(cartId, productId);
-
-        cart.getItems().remove(item);
-        updateCartTotal(cart);
-    }
-
-    @Override
-    @Transactional
-    @CacheEvict(value = "carts", key = "#cartId")
-    public CartItemDto updateItemQuantity(Long cartId, Long productId, int quantity) {
-        Cart cart = cartService.findById(cartId);
-        CartItem cartItem = getCartItemOrThrow(cartId, productId);
-
-        validateInventory(cartItem.getProduct(), quantity);
-
-        cartItem.setQuantity(quantity);
-        CartItem savedItem = cartItemRepository.save(cartItem);
-        updateCartTotal(cart);
-
-        return cartItemMapper.toDto(savedItem);
-    }
-
-    @Override
-    @Cacheable(value = "cartItems", key = "#cartId + ':' + #productId")
-    public CartItemDto getCartItem(Long cartId, Long productId) {
-        return cartItemRepository
-                .findByCartIdAndProductId(cartId, productId)
-                .map(cartItemMapper::toDto)
-                .orElseThrow(() -> new ResourceNotFoundException("Item not found in cart!"));
-    }
-
-
-    private CartItem getCartItemOrThrow(Long cartId, Long productId) {
-        return cartItemRepository.findByCartIdAndProductId(cartId, productId)
-                .orElseThrow(() -> new ResourceNotFoundException("Item not found in cart!"));
-    }
-
-    private void validateInventory(Product product, int quantity) {
-        if (quantity > product.getInventory()) {
-            throw new InsufficientInventoryException(
-                    "Only " + product.getInventory() + " items available!");
-        }
-    }
-
-    private void updateCartTotal(Cart cart) {
-        cart.updateTotalAmount();
-        cartRepository.save(cart);
-    }
 }

@@ -32,16 +32,15 @@ public class UserService implements IUserService{
     private final PasswordEncoder passwordEncoder;
     private final RoleRepository roleRepository;
 
-    @Override
-    public UserDto getUserById(Long userId){
+    @Cacheable(value = "users", key = "#userId")
+    public UserDto getUserById(Long userId) {
         return userMapper.toDto(getUserEntityById(userId));
     }
 
     @Override
-    @Cacheable(value = "users", key = "#userId")
-    public User getUserEntityById(Long userId){
+    public User getUserEntityById(Long userId) {
         return userRepository.findById(userId)
-                    .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found!"));
     }
 
     @Override

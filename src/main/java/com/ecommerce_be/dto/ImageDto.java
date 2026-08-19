@@ -6,7 +6,7 @@ import lombok.Data;
 public record ImageDto(
     Long imageId,
     String imageName,
-    String dowmloadUrl
+    String downloadUrl
 ) {
 
 }

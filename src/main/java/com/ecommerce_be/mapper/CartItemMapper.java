@@ -21,6 +21,7 @@ public class CartItemMapper {
         return new CartItemDto(
             item.getId(),
             item.getQuantity(),
+            item.getUnitPrice(),
             item.getTotalPrice(),
             productMapper.toDto(item.getProduct())
         );

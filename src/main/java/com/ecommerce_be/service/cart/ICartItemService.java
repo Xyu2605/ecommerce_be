@@ -1,10 +1,13 @@
 package com.ecommerce_be.service.cart;
 
-import com.ecommerce_be.dto.CartItemDto;
+import java.util.Optional;
 
-public interface ICartItemService {
+import com.ecommerce_be.dto.CartItemDto;
+import com.ecommerce_be.entities.CartItem;
+
     
-    CartItemDto updateItemQuantity(Long cartId, Long productId, int quantity);
-    CartItemDto getCartItem(Long cartId, Long productId);
-    void removeItemFromCart(Long cartId, Long productId);
+public interface ICartItemService {
+    CartItemDto getCartItem(Long cartId){
+        
+    }
 }

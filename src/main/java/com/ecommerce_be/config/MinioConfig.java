@@ -11,6 +11,9 @@ public class MinioConfig {
     @Value("${minio.url}")
     private String url;
 
+    @Value("${minio.public-url}")
+    private String minioPublicUrl;
+
     @Value("${minio.access-key}")
     private String accessKey;
 
