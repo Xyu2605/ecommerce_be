@@ -6,47 +6,87 @@ import org.springframework.beans.factory.annotation.Value;
 import lombok.Getter;
 
 import java.math.BigDecimal;
-import java.text.SimpleDateFormat;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 @Configuration
+@Getter
 public class VNPayConfig {
-    @Getter
+
     @Value("${payment.vnPay.url}")
-    private String vnp_PayUrl;
+    private String vnpPayUrl;
+
     @Value("${payment.vnPay.returnUrl}")
-    private String vnp_ReturnUrl;
+    private String vnpReturnUrl;
+
     @Value("${payment.vnPay.tmnCode}")
-    private String vnp_TmnCode ;
-    @Getter
+    private String vnpTmnCode;
+
     @Value("${payment.vnPay.secretKey}")
     private String secretKey;
+
     @Value("${payment.vnPay.version}")
-    private String vnp_Version;
+    private String vnpVersion;
+
     @Value("${payment.vnPay.command}")
-    private String vnp_Command;
+    private String vnpCommand;
+
     @Value("${payment.vnPay.orderType}")
     private String orderType;
 
-    public Map<String, String> getVNPayConfig(Long orderId, BigDecimal amount) {
-        Map<String, String> vnpParamsMap = new HashMap<>();
-        vnpParamsMap.put("vnp_Version", this.vnp_Version);
-        vnpParamsMap.put("vnp_Command", this.vnp_Command);
-        vnpParamsMap.put("vnp_TmnCode", this.vnp_TmnCode);
-        vnpParamsMap.put("vnp_Amount", String.valueOf(amount.multiply(BigDecimal.valueOf(100)).longValue()));  // ✅ VNPay tính theo đơn vị đồng
-        vnpParamsMap.put("vnp_CurrCode", "VND");
-        vnpParamsMap.put("vnp_TxnRef", String.valueOf(orderId)); 
-        vnpParamsMap.put("vnp_OrderInfo", "Thanh toan don hang: " + orderId);
-        vnpParamsMap.put("vnp_OrderType", this.orderType);
-        vnpParamsMap.put("vnp_Locale", "vn");
-        vnpParamsMap.put("vnp_ReturnUrl", this.vnp_ReturnUrl);
+    public Map<String, String> getVNPayConfig(
+            Long orderId,
+            BigDecimal amount
+    ) {
 
-        Calendar calendar = Calendar.getInstance(TimeZone.getTimeZone("Etc/GMT+7"));
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyyMMddHHmmss");
-        vnpParamsMap.put("vnp_CreateDate", formatter.format(calendar.getTime()));
-        calendar.add(Calendar.MINUTE, 15);
-        vnpParamsMap.put("vnp_ExpireDate", formatter.format(calendar.getTime()));
+        Map<String, String> params = new HashMap<>();
 
-        return vnpParamsMap;
+        params.put("vnp_Version", vnpVersion);
+        params.put("vnp_Command", vnpCommand);
+        params.put("vnp_TmnCode", vnpTmnCode);
+
+        // VNPay yêu cầu amount * 100
+        long vnpAmount = amount
+                .multiply(BigDecimal.valueOf(100))
+                .longValueExact();
+
+        params.put("vnp_Amount", String.valueOf(vnpAmount));
+
+        params.put("vnp_CurrCode", "VND");
+
+        params.put(
+                "vnp_TxnRef",
+                String.valueOf(orderId)
+        );
+
+        params.put(
+                "vnp_OrderInfo",
+                "Thanh toan don hang " + orderId
+        );
+
+        params.put("vnp_OrderType", orderType);
+        params.put("vnp_Locale", "vn");
+        params.put("vnp_ReturnUrl", vnpReturnUrl);
+
+        ZoneId zoneId = ZoneId.of("Asia/Ho_Chi_Minh");
+
+        ZonedDateTime now = ZonedDateTime.now(zoneId);
+
+        DateTimeFormatter formatter =
+                DateTimeFormatter.ofPattern("yyyyMMddHHmmss");
+
+        params.put(
+                "vnp_CreateDate",
+                now.format(formatter)
+        );
+
+        params.put(
+                "vnp_ExpireDate",
+                now.plusMinutes(15).format(formatter)
+        );
+
+        return params;
     }
 }

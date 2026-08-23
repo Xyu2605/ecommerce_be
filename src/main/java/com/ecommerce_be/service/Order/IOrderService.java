@@ -20,11 +20,11 @@ public interface IOrderService {
 
     Order getOrderEntityById(Long orderId);
 
-    OrderDto getOrderById(Long orderId);
+    OrderDto getOrderById(Long userId, Long orderId);
 
     List<OrderDto> getOrdersByUser(Long userId);
 
-    OrderDto cancelOrder(Long orderId);
+    OrderDto cancelOrder(Long userId, Long orderId);
 
     // Admin
     Page<OrderDto> getAllOrders(Pageable pageable);

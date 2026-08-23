@@ -99,7 +99,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/v1/products/**").permitAll() 
                 .requestMatchers(HttpMethod.GET, "/api/v1/categories/**").permitAll()
                 .requestMatchers(HttpMethod.GET,"/api/v1/images/**").permitAll()
-                .requestMatchers("/api/v1/payments/vnpay-callback").permitAll()
+                .requestMatchers("/api/v1/payment/vnpay-callback").permitAll()
                 
                 // Chỉ có admin mới có quyền thực hiện
                 .requestMatchers(HttpMethod.POST, "/api/v1/products/**").hasRole("ADMIN")
@@ -114,7 +114,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT, "/api/v1/images/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.DELETE, "/api/v1/images/**").hasRole("ADMIN")
 
-                .requestMatchers("/api/v1/admin/payments/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/admin/payment/**").hasRole("ADMIN")
                 .anyRequest().authenticated()
             )
             .authenticationProvider(authenticationProvider())

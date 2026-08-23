@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 import java.util.Set;
 
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,6 +73,7 @@ public class PaymentService implements IPaymentService {
     }
 
     @Override
+    @Transactional
     public PaymentDto handleVNPayCallback(Map<String, String> params){
         if(!vnPayService.verifySignature(params)){
             throw new IllegalArgumentException("Invalid VNPay signature!");
@@ -87,12 +89,13 @@ public class PaymentService implements IPaymentService {
         payment.setResponseCode(responseCode);
         payment.setBankCode(bankCode);
         payment.setPaidAt(LocalDateTime.now());
-        if(responseCode.equals("00")){
+        if ("00".equals(responseCode)) {
+            payment.setPaidAt(LocalDateTime.now());
             handleSuccess(payment, order);
-        } else{
+        } else {
             handleFailed(payment, order);
         }
-        
+                
         return paymentMapper.toDto(payment);
     }
 
@@ -100,12 +103,14 @@ public class PaymentService implements IPaymentService {
         payment.setPaymentStatus(PaymentStatus.SUCCESS);
         order.setOrderStatus(OrderStatus.PROCESSING);
         orderRepository.save(order);
+        paymentRepository.save(payment);
     }
 
     private void handleFailed(Payment payment, Order order){
         payment.setPaymentStatus(PaymentStatus.FAILED);
         order.setOrderStatus(OrderStatus.CANCELLED);
         restoreInventory(order.getOrderItems());
+        paymentRepository.save(payment);
         orderRepository.save(order);
     }
 
@@ -118,7 +123,7 @@ public class PaymentService implements IPaymentService {
     }
 
     @Override
-    @Cacheable(value = "payments", key = "#orderId")
+    @CacheEvict(value = "payments", key = "#orderId")
     public Payment getPaymentEntityByOrderId(Long orderId) {
         Payment payment = paymentRepository.findByOrderId(orderId)
                             .orElseThrow(()-> new ResourceNotFoundException("Payment not found!"));

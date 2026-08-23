@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 
 import com.ecommerce_be.dto.PaymentDto;
 import com.ecommerce_be.exception.IllegalStateException;
@@ -21,15 +22,15 @@ import com.ecommerce_be.service.payment.IPaymentService;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
-@Service
+@RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/payments")
+@RequestMapping("/api/v1/payment")
 public class PaymentController {
 
     private final IPaymentService paymentService;
 
     // User xem thông tin payment của order
-    @GetMapping("/payment/by/{orderId}")
+    @GetMapping("/by/{orderId}")
     public ResponseEntity<ApiResponse> getPaymentByOrderId(@PathVariable Long orderId){
         try{
             PaymentDto payment = paymentService.getPaymentByOrderId(orderId);
@@ -40,7 +41,7 @@ public class PaymentController {
         }
     }
 
-    @GetMapping("/payment/vnpay/generate-url/{orderId}")
+    @GetMapping("/vnpay/generate-url/{orderId}")
     public ResponseEntity<ApiResponse> generateVnPayUrl(
         @PathVariable Long orderId,
         HttpServletRequest request
@@ -57,7 +58,7 @@ public class PaymentController {
         }
     }
 
-    @GetMapping("/payment/vnpay-callback")
+    @GetMapping("/vnpay-callback")
     public ResponseEntity<ApiResponse> vnPayCallback(@RequestParam Map<String, String> params){
         try{
             PaymentDto payment = paymentService.handleVNPayCallback(params);

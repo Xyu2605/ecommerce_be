@@ -32,8 +32,10 @@ public class VNPayService implements IVnPayService {
         String encodedQueryString = VNPayUtil.getPaymentURL(vnpParamsMap, true);
 
         encodedQueryString += "&vnp_SecureHash=" + signature;
-        String paymentUrl = vnPayConfig.getVnp_PayUrl() + "?" + encodedQueryString;
-
+        String paymentUrl = vnPayConfig.getVnpPayUrl() + "?" + encodedQueryString;
+        System.out.println("========== VNPAY URL ==========");
+        System.out.println(paymentUrl);
+        System.out.println("================================");
         return new VNPayResponse("ok","success", paymentUrl);
         
     }

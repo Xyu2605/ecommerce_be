@@ -31,7 +31,7 @@ import lombok.RequiredArgsConstructor;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/v1/orders")
+@RequestMapping("/api/v1/order")
 public class OrderController {
 
     private final IOrderService orderService;
@@ -42,7 +42,7 @@ public class OrderController {
         return userService.getAuthenticatedUser().getId();
     }
 
-    @PostMapping("/order/from-cart")
+    @PostMapping("/from-cart")
     public ResponseEntity<ApiResponse> createOrderFromCart(
             @Valid @RequestBody CreateOrderFromCartRequest request,
             HttpServletRequest httpRequest) {
@@ -63,7 +63,7 @@ public class OrderController {
         }
     }
 
-    @PostMapping("/order/now")
+    @PostMapping("/now")
     public ResponseEntity<ApiResponse> createOrderNow(
             @Valid @RequestBody CreateOrderNowRequest request,
             HttpServletRequest httpRequest) {
@@ -84,10 +84,10 @@ public class OrderController {
         }
     }
 
-    @GetMapping("/order/{orderId}")
+    @GetMapping("/{orderId}")
     public ResponseEntity<ApiResponse> getOrderById(@PathVariable Long orderId) {
         try {
-            OrderDto order = orderService.getOrderById(orderId);
+            OrderDto order = orderService.getOrderById(getAuthenticatedUserId(),orderId);
             return ResponseEntity.ok(new ApiResponse("Success", order));
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -95,7 +95,7 @@ public class OrderController {
         }
     }
 
-    @GetMapping("/order/my-orders")
+    @GetMapping("/my-orders")
     public ResponseEntity<ApiResponse> getMyOrders() {
         try {
             List<OrderDto> orders = orderService.getOrdersByUser(getAuthenticatedUserId());
@@ -106,10 +106,10 @@ public class OrderController {
         }
     }
 
-    @PutMapping("/order/{orderId}/cancel")
+    @PutMapping("/{orderId}/cancel")
     public ResponseEntity<ApiResponse> cancelOrder(@PathVariable Long orderId) {
         try {
-            OrderDto order = orderService.cancelOrder(orderId);
+            OrderDto order = orderService.cancelOrder(getAuthenticatedUserId(),orderId);
             return ResponseEntity.ok(new ApiResponse("Order cancelled!", order));
         } catch (ResourceNotFoundException e) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND)
@@ -119,7 +119,6 @@ public class OrderController {
                     .body(new ApiResponse(e.getMessage(), null));
         }
     }
-
 
     private OrderCheckoutResponse buildCheckoutResponse(
             OrderDto order,

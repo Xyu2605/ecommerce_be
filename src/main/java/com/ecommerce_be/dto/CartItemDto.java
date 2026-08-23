@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public record CartItemDto(
     Long itemId,
     Integer quantity,
-    BigDecimal initPrice,
+    BigDecimal unitPrice,
     BigDecimal totalPrice,
     ProductDto product
 ) {

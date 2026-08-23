@@ -167,14 +167,17 @@ public class OrderService implements IOrderService {
 
 
     @Override
-    @Cacheable(value = "orders", key = "#orderId")
     public Order getOrderEntityById(Long orderId){
         return orderRepository.findById(orderId)
                 .orElseThrow(()-> new ResourceNotFoundException("Order not found!"));
     }
 
-    public OrderDto getOrderById(Long orderId){
-        return orderMapper.toDto(getOrderEntityById(orderId));
+    @Override
+    @Cacheable(value = "orders", key = "'user:' + #userId")
+    public OrderDto getOrderById(Long userId, Long orderId){
+        Order order = orderRepository.findByIdAndUserId(orderId, userId)
+                .orElseThrow(()-> new ResourceNotFoundException("Order not found!"));
+        return orderMapper.toDto(order);
     }
 
 
@@ -200,7 +203,7 @@ public class OrderService implements IOrderService {
     @Override
     @Transactional
     @CacheEvict(value = "orders", key = "#orderId")
-    public OrderDto cancelOrder(Long orderId) {
+    public OrderDto cancelOrder(Long userId, Long orderId) {
         Order order = getOrderEntityById(orderId);
 
         if (order.getOrderStatus() == OrderStatus.DELIVERED) {

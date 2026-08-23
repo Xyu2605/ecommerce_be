@@ -44,4 +44,14 @@ public class Cart {
                             )
                             .reduce(BigDecimal.ZERO, BigDecimal :: add);
     }
+
+    public void addItem(CartItem item){
+        items.add(item);
+        item.setCart(this);
+    }
+
+    public void removeItem(CartItem item){
+        items.remove(item);
+        item.setCart(null);
+    }
 }

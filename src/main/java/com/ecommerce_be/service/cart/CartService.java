@@ -94,10 +94,11 @@ public class CartService implements ICartService{
                     new ResourceNotFoundException("Item not found in cart"));
 
         if(quantity <= 0){
-            cart.getItems().remove(cartItem);
+            cart.removeItem(cartItem);
         } else{
             validateInventory(cartItem.getProduct(), quantity);
             cartItem.setQuantity(quantity);
+            cartItem.setTotalPrice();
         }
         cart.updateTotalAmount();
         Cart savedCart = cartRepository.save(cart);
@@ -114,7 +115,7 @@ public class CartService implements ICartService{
             .orElseThrow(() ->
                     new ResourceNotFoundException("Item not found in cart"));
 
-        cart.getItems().remove(cartItem);
+        cart.removeItem(cartItem);
         cart.updateTotalAmount();
         Cart savedCart = cartRepository.save(cart);
 
