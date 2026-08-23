@@ -33,8 +33,12 @@ build/
 .vscode/
 
 # ENV
+.env.dev
+.env.prod
 
-/application-dev
+application-dev.yaml
+application-prod.yaml
+
 
 # mvn clean package -DskipTests
 # docker compose --env-file .env.dev up -d --build --force-recreate app
