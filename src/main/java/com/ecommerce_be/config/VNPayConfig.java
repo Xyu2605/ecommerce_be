@@ -85,7 +85,11 @@ public class VNPayConfig {
         params.put(
                 "vnp_ExpireDate",
                 now.plusMinutes(15).format(formatter)
-        );
+        );      
+
+        System.out.println("CreateDate: " + now.format(formatter));
+        System.out.println("ExpireDate: " + now.plusMinutes(15).format(formatter));
+        System.out.println("Current UTC: " + ZonedDateTime.now(ZoneId.of("UTC")));
 
         return params;
     }

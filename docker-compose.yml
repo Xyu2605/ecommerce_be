@@ -10,6 +10,8 @@ services:
     env_file: .env.dev
     environment:
       - SPRING_PROFILES_ACTIVE=dev
+      - TZ=Asia/Ho_Chi_Minh 
+      - JAVA_OPTS=-Duser.timezone=Asia/Ho_Chi_Minh
     depends_on:
       - postgres
       - redis
