@@ -63,6 +63,8 @@ public class AdressService implements IAddressService{
         return addresses;
     }
 
+    @Override
+    @CacheEvict(value = "userAddresses", key = "#userId")
     public AddressResponse updateAddress(
             Long userId,
             Long addressId,

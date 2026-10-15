@@ -14,6 +14,7 @@ public class VNPayUtil {
     
     public static String hmacSHA512(final String key, final String data) {
         try {
+
             if (key == null || data == null) {
                 throw new NullPointerException();
             }
@@ -56,6 +57,7 @@ public class VNPayUtil {
         }
         return sb.toString();
     }
+
     public static String getPaymentURL(Map<String, String> paramsMap, boolean encodeKey) {
         return paramsMap.entrySet().stream()
                 .filter(entry -> entry.getValue() != null && !entry.getValue().isEmpty())

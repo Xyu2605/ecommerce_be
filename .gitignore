@@ -36,8 +36,6 @@ build/
 .env.dev
 .env.prod
 
-application-dev.yaml
-application-prod.yaml
 
 
 # mvn clean package -DskipTests
