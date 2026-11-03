@@ -33,7 +33,7 @@ build/
 .vscode/
 
 # ENV
-.env.dev
+# .env.dev
 .env.prod
 
 
